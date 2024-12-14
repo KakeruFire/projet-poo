@@ -1,3 +1,4 @@
+package Map ;
 import java.awt.*;
 // Classe CellPanel: Représente une cellule unique
 class CellPanel {

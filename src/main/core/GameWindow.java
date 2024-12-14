@@ -1,8 +1,11 @@
-// Classe GameWindow: Fenêtre principale
+package core; 
+import Sprite.Hero; // Pour utiliser Hero
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import Map.Map; 
 
 public class GameWindow {
     private JFrame frame;

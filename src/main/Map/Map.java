@@ -1,7 +1,11 @@
+package Map ;
+
 // Classe Map: Gestionnaire de la carte
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+
+import Sprite.* ;
 
 public class Map {
     private List<List<CellPanel>> grid;

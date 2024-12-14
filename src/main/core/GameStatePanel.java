@@ -1,4 +1,6 @@
+package core ;
 // Classe GameStatePanel : Barre d'état (vie, mana, etc.), info du joueur ...
+import Sprite.* ;
 import javax.swing.*;
 import java.awt.*;
 

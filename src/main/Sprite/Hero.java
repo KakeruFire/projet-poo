@@ -1,4 +1,7 @@
-import java.awt.*;
+package Sprite ;
+
+import core.Direction;
+
 public class Hero {
     private int posX;
     private int posY;
