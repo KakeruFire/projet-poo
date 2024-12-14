@@ -38,10 +38,10 @@ public class Menu extends JPanel {
         int startY = 150;
         int spacing = 20;
 
-        BufferedImage newGameImage = ResourceLoader.loadImage("new_game_button.png");
-        BufferedImage continueImage = ResourceLoader.loadImage("continue_button.png");
-        BufferedImage settingsImage = ResourceLoader.loadImage("settings_button.png");
-        BufferedImage quitImage = ResourceLoader.loadImage("quit_button.png");
+        BufferedImage newGameImage = ResourceLoader.loadImage("buttons/new_game_button.png");
+        BufferedImage continueImage = ResourceLoader.loadImage("buttons/continue_button.png");
+        BufferedImage settingsImage = ResourceLoader.loadImage("buttons/settings_button.png");
+        BufferedImage quitImage = ResourceLoader.loadImage("buttons/quit_button.png");
 
         newGameButton = new Button(newGameImage, startX, startY, buttonWidth, buttonHeight, "New Game");
         continueButton = new Button(continueImage, startX, startY + buttonHeight + spacing, buttonWidth, buttonHeight, "Continue");
