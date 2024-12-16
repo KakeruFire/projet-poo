@@ -1,5 +1,5 @@
 package core; 
-import Sprite.Hero; // Pour utiliser Hero
+import Sprite.Avatar;
 
 import javax.swing.*;
 import java.awt.*;
@@ -11,11 +11,22 @@ public class GameWindow {
     private JFrame frame;
     private JPanel gamePanel;
     private GameStatePanel statePanel;
-    private Hero hero;
+    private Avatar avatar;
     private Map map;
 
-    public GameWindow(Hero hero) {
-        this.hero = hero;
+    private static final int widthScreen = 1920 ;
+    private static final int heightScreen = 830 ;
+
+    public int getWidthScreen () {
+        return widthScreen ;
+    }
+
+    public int heightScreen () {
+        return heightScreen ;
+    }
+
+    public GameWindow(Avatar avatar) {
+        this.avatar = avatar;
         this.map = new Map(15, 35); 
         initialize();
     }
@@ -23,7 +34,7 @@ public class GameWindow {
     private void initialize() {
         frame = new JFrame("La ferme en folie");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize( 1920, 830);
+        frame.setSize( widthScreen, heightScreen);
         frame.setLayout(new BorderLayout());
 
         // Panel principal pour la carte
@@ -31,14 +42,14 @@ public class GameWindow {
             @Override
             protected void paintComponent(Graphics gc) {
                 super.paintComponent(gc);
-                map.render(gc, hero);
+                map.render(gc, avatar);
             }
         };
         gamePanel.setBackground(Color.BLACK);
         frame.add(gamePanel, BorderLayout.CENTER);
 
         // Panel d'état du jeu (barres de vie, mana, etc.)
-        statePanel = new GameStatePanel(hero);
+        statePanel = new GameStatePanel(avatar);
         frame.add(statePanel, BorderLayout.SOUTH);
 
         // Gestion des entrées clavier
@@ -54,11 +65,12 @@ public class GameWindow {
 
     private void handleKeyPress(KeyEvent e) {
         switch (e.getKeyCode()) {
-            case KeyEvent.VK_UP -> hero.move(Direction.UP);
-            case KeyEvent.VK_DOWN -> hero.move(Direction.DOWN);
-            case KeyEvent.VK_LEFT -> hero.move(Direction.LEFT);
-            case KeyEvent.VK_RIGHT -> hero.move(Direction.RIGHT);
+            case KeyEvent.VK_UP -> avatar.move(Direction.UP, map);
+            case KeyEvent.VK_DOWN -> avatar.move(Direction.DOWN, map);
+            case KeyEvent.VK_LEFT -> avatar.move(Direction.LEFT, map);
+            case KeyEvent.VK_RIGHT -> avatar.move(Direction.RIGHT, map);
         }
+
         gamePanel.repaint();
         statePanel.update();
     }

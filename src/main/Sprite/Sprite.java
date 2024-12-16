@@ -2,8 +2,8 @@ package Sprite;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import javax.imageio.ImageIO;
+
+import ui.ResourceLoader;
 
 public class Sprite {
     private BufferedImage image; 
@@ -13,7 +13,6 @@ public class Sprite {
     private int height; 
 
     // Constructeur sans image de Sprite
-
     public Sprite(int x, int y, int width, int height) {
         this.x = x;
         this.y = y;
@@ -22,19 +21,16 @@ public class Sprite {
     }
 
     //Constructeur avec image de Sprite
-
     public Sprite(String imagePath, int x, int y, int width, int height) {
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
 
-        try {
-            // Chargement de l'image depuis le classpath
-            image = ImageIO.read(getClass().getResourceAsStream(imagePath));
-        } catch (IOException | NullPointerException e) {
-            e.printStackTrace();
-            throw new IllegalArgumentException("Erreur: Impossible de charger l'image depuis " + imagePath);
+        // Chargement de l'image via ResourceLoader
+        this.image = ResourceLoader.loadImage(imagePath);
+        if (this.image == null) {
+            throw new IllegalArgumentException("Erreur : Impossible de charger l'image depuis " + imagePath);
         }
     }
 

@@ -10,9 +10,7 @@ public class Button {
     private String text; // Texte affiché sur le bouton
     private boolean isHovered; // Indique si le bouton est survolé
 
-    // Constructeur
-
-    // Constructeur
+    // Constructeur avec image
     public Button(BufferedImage image, int x, int y, int width, int height, String text) {
         this.image = image;
         this.x = x;
@@ -22,6 +20,7 @@ public class Button {
         this.text = text;
     }
 
+    // Constructeur
     public Button(int x, int y, int width, int height, String text) {
         this.x = x;
         this.y = y;
