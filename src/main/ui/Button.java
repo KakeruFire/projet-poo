@@ -11,8 +11,6 @@ public class Button {
     private boolean isHovered; // Indique si le bouton est survolé
 
     // Constructeur
-
-    // Constructeur
     public Button(BufferedImage image, int x, int y, int width, int height, String text) {
         this.image = image;
         this.x = x;
@@ -22,6 +20,7 @@ public class Button {
         this.text = text;
     }
 
+    // Constructeur sans image
     public Button(int x, int y, int width, int height, String text) {
         this.x = x;
         this.y = y;
