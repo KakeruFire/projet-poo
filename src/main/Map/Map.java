@@ -38,10 +38,6 @@ public class Map {
                 cell.render(gc);
             }
         }
-
-        System.out.println("Avatar position (cells): " + hero.getX() + ", " + hero.getY());
-        System.out.println("Avatar position (pixels): " + (hero.getX() * CellPanel.CELL_SIZE) + ", " + (hero.getY() * CellPanel.CELL_SIZE));
-
         // Dessiner le héros
         hero.render(gc);
     }

@@ -1,16 +1,30 @@
-package Map ;
+package Map;
+
 import java.awt.*;
-// Classe CellPanel: Représente une cellule unique
+import java.awt.image.BufferedImage;
+import ui.ResourceLoader;
+
 class CellPanel {
     public static final int CELL_SIZE = 40;
     private int x;
     private int y;
     private boolean walkable;
 
+    private static BufferedImage grassImage;  // Déclaration statique pour un chargement unique
+    private static BufferedImage roadImage;   // Déclaration statique pour un chargement unique
+
     public CellPanel(int x, int y, boolean walkable) {
         this.x = x;
         this.y = y;
         this.walkable = walkable;
+
+        // Chargez les images seulement si elles n'ont pas déjà été chargées
+        if (grassImage == null) {
+            grassImage = ResourceLoader.loadImage("grassImage.jpg");
+        }
+        if (roadImage == null) {
+            roadImage = ResourceLoader.loadImage("roadImage.jpg");
+        }
     }
 
     public boolean isWalkable() {
@@ -18,8 +32,25 @@ class CellPanel {
     }
 
     public void render(Graphics g) {
-        g.setColor(walkable ? Color.GREEN : Color.GRAY);
-        g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+        // Si la cellule est marchable, afficher l'image d'herbe, sinon afficher l'image de route ou un obstacle
+        if (walkable) {
+            if (grassImage != null) {
+                g.drawImage(grassImage, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
+            } else {
+                g.setColor(Color.GREEN);  // En cas de manque d'image, utiliser une couleur par défaut
+                g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                System.out.println("Image herbe introuvable.");
+            }
+        } else {
+            if (roadImage != null) {
+                g.drawImage(roadImage, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
+            } else {
+                g.setColor(Color.GRAY);  // En cas de manque d'image, utiliser une couleur par défaut
+                g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                System.out.println("Image route introuvable.");
+            }
+        }
+        // Dessiner la bordure des cellules
         g.setColor(Color.BLACK);
         g.drawRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
     }

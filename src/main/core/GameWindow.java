@@ -1,4 +1,5 @@
-package core; 
+package core;
+
 import Sprite.Avatar;
 
 import javax.swing.*;
@@ -16,6 +17,10 @@ public class GameWindow {
 
     private static final int widthScreen = 1920 ;
     private static final int heightScreen = 830 ;
+
+    private boolean running = true; // Contrôle pour arrêter la boucle de jeu
+    private static final int TARGET_FPS = 60; // Fréquence cible (60 images/s)
+    private static final long OPTIMAL_TIME = 1_000_000_000 / TARGET_FPS; // Temps par frame en nanosecondes
 
     public int getWidthScreen () {
         return widthScreen ;
@@ -76,7 +81,23 @@ public class GameWindow {
     }
 
     public void start() {
-        // Point d’entrée pour éventuels cycles de jeu
-        // Par exemple : boucle de jeu si nécessaire
+        Timer timer = new Timer(16, e -> updateGame()); // 60 FPS
+        timer.start();
+    }
+    
+    private void updateGame() {
+        avatar.update(); // Mettre à jour la position de l'avatar
+        gamePanel.repaint(); // Redessiner la carte et l'avatar
+    }
+    
+
+    private void renderGame() {
+        // Redessiner les composants graphiques
+        gamePanel.repaint();
+        statePanel.update();
+    }
+
+    public void stop() {
+        running = false; // Arrêter la boucle de jeu
     }
 }
