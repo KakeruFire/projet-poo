@@ -9,6 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * La classe Menu représente un menu graphique principal pour une application de jeu.
+ * Elle affiche des boutons interactifs pour des actions telles que "New Game",
+ * "Continue", "Settings" et "Quit" sur un fond personnalisé.
+ * 
+ * Cette classe étend {@link JPanel} pour afficher l'interface utilisateur dans une fenêtre.
+ */
+
 public class Menu extends JPanel {
     private List<Button> buttons = new ArrayList<>();
     private Consumer<String> menuAction;
@@ -20,6 +28,11 @@ public class Menu extends JPanel {
 
     private BufferedImage backgroundImage =ResourceLoader.loadImage("backgrounds/Menu.jpg") ;
 
+    /** Constructeur du menu
+     * 
+     * @param menuAction Un {@link Consumer} qui prend le texte des boutons pour exécuter
+     * une action spécifique lorsqu'un bouton est cliqué.
+     */
     public Menu(Consumer<String> menuAction) {
         this.menuAction = menuAction;
 
@@ -67,6 +80,10 @@ public class Menu extends JPanel {
         });
     }
 
+    /** Méthode pour dessiner les composants du menu.
+     * 
+     * @param gc un objet Graphics pour dessiner les éléments graphiques.
+     */
     @Override
     protected void paintComponent(Graphics gc) {
         super.paintComponent(gc);
@@ -86,6 +103,11 @@ public class Menu extends JPanel {
         }
     }
 
+    /** Méthode qui gère les clics sur les boutons.
+     * 
+     * @param mouseX la position X de la souris lors du clic.
+     * @param mouseY la position Y de la souris lors du clic.
+     */
     private void handleMouseClick(int mouseX, int mouseY) {
         for (Button button : buttons) {
             if (button.isClicked(mouseX, mouseY)) {
@@ -95,7 +117,12 @@ public class Menu extends JPanel {
             }
         }
     }
-
+    
+    /** Méthode qui gère quand la souris survole les boutons.
+     * 
+     * @param mouseX la position X de la souris lors du survol.
+     * @param mouseY la position Y de la souris lors du survol.
+     */
     private void handleMouseHover(int mouseX, int mouseY) {
         for (Button button : buttons) {
             button.setHovered(button.isClicked(mouseX, mouseY));

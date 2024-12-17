@@ -5,6 +5,15 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 
+/**
+ * La classe Sprite représente un objet graphique avec une image, des dimensions,
+ * et des coordonnées dans un espace 2D.
+ * <p>
+ * Un Sprite peut être dessiné sur un composant graphique, déplacé, et utilisé
+ * pour représenter des entités visuelles dans un jeu ou une interface graphique.
+ * </p>
+ */
+
 public class Sprite {
     private BufferedImage image; 
     private int x; 
@@ -12,8 +21,13 @@ public class Sprite {
     private int width; 
     private int height; 
 
-    // Constructeur sans image de Sprite
-
+    /** Constructeur sans image de Sprite.
+     *
+     * @param x entier représentant la position X initial du Sprite.
+     * @param y entier représentant la position Y initial du Sprite.
+     * @param width entier représentant la largeur du Sprite.
+     * @param height entier représentant la hauteur du Sprite.
+     */
     public Sprite(int x, int y, int width, int height) {
         this.x = x;
         this.y = y;
@@ -21,8 +35,14 @@ public class Sprite {
         this.height = height;
     }
 
-    //Constructeur avec image de Sprite
-
+    /** Constructeur avec image de Sprite.
+     *
+     * @param imagePath chaine de caratères représentant le chemin d'accès à l'image.
+     * @param x entier représentant la position X initial du Sprite.
+     * @param y entier représentant la position Y initial du Sprite.
+     * @param width entier représentant la largeur du Sprite.
+     * @param height entier représentant la hauteur du Sprite.
+     */
     public Sprite(String imagePath, int x, int y, int width, int height) {
         this.x = x;
         this.y = y;
@@ -38,52 +58,97 @@ public class Sprite {
         }
     }
 
-    // Getters et setters pour position et dimensions
+    // * Getters et setters pour position et dimensions
+
+    /** Méthode qui renvoie la position X du Sprite.
+     * 
+     * @return x coordonnée X.
+     */
     public int getX() {
         return x;
     }
 
+    /** Méthode qui modifie la position X du Sprite.
+     * 
+     * @param x nouvelle coordonnée X.
+     */
     public void setX(int x) {
         this.x = x;
     }
 
+    /** Méthode qui renvoie la position Y du Sprite.
+     * 
+     * @return y coordonnée Y.
+     */
     public int getY() {
         return y;
     }
 
+    /** Méthode qui modifie la position Y du Sprite.
+     * 
+     * @param y nouvelle coordonnée Y.
+     */
     public void setY(int y) {
         this.y = y;
     }
 
+    /** Méthode qui renvoie la largeur du Sprite.
+     * 
+     * @return width largeur du sprite.
+     */
     public int getWidth() {
         return width;
     }
 
+    /** Méthode qui modifie la largeur du Sprite.
+     * 
+     * @param width nouvelle largeur.
+     */
     public void setWidth(int width) {
         this.width = width;
     }
 
+    /** Méthode qui renvoie la hauteur du Sprite.
+     * 
+     * @return height hauteur du sprite.
+     */
     public int getHeight() {
         return height;
     }
 
+    /** Méthode qui modifie la hauteur du Sprite.
+     * 
+     * @param height nouvelle hauteur.
+     */
     public void setHeight(int height) {
         this.height = height;
     }
 
-    // Getter pour l'image
+    // * Getter pour l'image
+
+    /** Méthode qui renvoie l'image du Sprite.
+     * 
+     * @return image.
+     */
     public BufferedImage getImage() {
         return image;
     }
 
-    // Méthode pour dessiner le sprite sur un Graphics
+    /** Méthode pour dessiner le sprite sur un Graphics.
+     * 
+     * @param gc contexte graphique sur lequel dessiner le sprite.
+     */
     public void render(Graphics gc) {
         if (image != null) {
             gc.drawImage(image, x, y, width, height, null);
         }
     }
 
-    // Méthode pour déplacer le sprite
+    /** Méthode pour déplacer le sprite.
+     * 
+     * @param deltaX déplacement en X.
+     * @param deltaY déplacement en Y.
+     */
     public void move(int deltaX, int deltaY) {
         this.x += deltaX;
         this.y += deltaY;
