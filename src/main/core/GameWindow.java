@@ -1,11 +1,12 @@
 package core; 
 import Sprite.Hero; // Pour utiliser Hero
+import ui.Inventory; // Pour afficher l'inventaire
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import Map.Map; 
+import Map.Map;
 
 public class GameWindow {
     private JFrame frame;
@@ -13,10 +14,13 @@ public class GameWindow {
     private GameStatePanel statePanel;
     private Hero hero;
     private Map map;
+    private Inventory inv;
+    private JDialog invDialog;
 
     public GameWindow(Hero hero) {
         this.hero = hero;
         this.map = new Map(15, 35); 
+        this.inv = new Inventory();
         initialize();
     }
 
@@ -46,10 +50,36 @@ public class GameWindow {
             @Override
             public void keyPressed(KeyEvent e) {
                 handleKeyPress(e);
+                if (e.getKeyCode() == KeyEvent.VK_I) {
+                    toggleInventory();
+                }
             }
         });
-
         frame.setVisible(true);
+        frame.requestFocusInWindow();
+    }
+
+    /**
+     * Affiche ou cache l'inventaire.
+     */
+    private void toggleInventory() {
+        if (invDialog == null || !invDialog.isVisible()) {
+            showInventory();
+        } else {
+            invDialog.dispose();
+        }
+    }
+
+    /**
+     * Affiche l'inventaire dans une fenêtre flottante.
+     */
+    private void showInventory() {
+        invDialog = new JDialog(frame, "Inventaire", false);
+        invDialog.setSize(300, 400);
+        invDialog.setLocationRelativeTo(frame);
+        invDialog.add(inv);
+        invDialog.setFocusableWindowState(false); // Empêche le focus de bloquer le KeyListener
+        invDialog.setVisible(true);
     }
 
     private void handleKeyPress(KeyEvent e) {
@@ -66,5 +96,6 @@ public class GameWindow {
     public void start() {
         // Point d’entrée pour éventuels cycles de jeu
         // Par exemple : boucle de jeu si nécessaire
+        frame.setVisible(true);
     }
 }

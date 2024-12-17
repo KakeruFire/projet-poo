@@ -54,6 +54,7 @@ public class Inventory extends JPanel {
     public Inventory() {
         this.resources = new ArrayList<>();
         setLayout(new BorderLayout());
+        setBackground(Color.LIGHT_GRAY);
         updateInventoryDisplay();
     }
 
