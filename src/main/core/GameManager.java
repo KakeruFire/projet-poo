@@ -1,7 +1,8 @@
 package core;
 
-import Sprite.Hero;
+import Sprite.Avatar;
 import ui.Menu;
+
 import javax.swing.*;
 
 public class GameManager {
@@ -31,7 +32,8 @@ public class GameManager {
 
     private static void startGame() {
         // Initialise un héros et lance une nouvelle fenêtre de jeu
-        Hero hero = new Hero("John", 100, 50); // Exemple de héros
+        Avatar hero = new Avatar("mario.png", 0, 0, 100, 20);
+       //Avatar hero = new Avatar(0, 0) ;
         GameWindow gameWindow = new GameWindow(hero);
         gameWindow.start();
     }

@@ -32,15 +32,13 @@ public class Map {
         return grid.get(y).get(x).isWalkable();
     }
 
-    public void render(Graphics g, Hero hero) {
+    public void render(Graphics gc, Avatar hero) {
         for (List<CellPanel> row : grid) {
             for (CellPanel cell : row) {
-                cell.render(g);
+                cell.render(gc);
             }
         }
-
         // Dessiner le héros
-        g.setColor(Color.RED);
-        g.fillOval(hero.getPosX() * CellPanel.CELL_SIZE, hero.getPosY() * CellPanel.CELL_SIZE, CellPanel.CELL_SIZE, CellPanel.CELL_SIZE);
+        hero.render(gc);
     }
 }
