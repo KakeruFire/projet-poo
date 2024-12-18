@@ -1,27 +1,50 @@
 package Sprite;
 
+import java.util.ArrayList;
+
 public class Factory extends Machine{
     private int productionTime;
     private int timeLeft;
+    private Resource finalProduct;
+    private ArrayList<Resource> requiredResources;
 
-    public Factory(int capacity, int productionTime, int x, int y, int width, int height){
+    public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, int x, int y, int width, int height){
         super("Factory", capacity, x, y, width, height);
         this.productionTime = productionTime;
         this.timeLeft = 0;
+        this.finalProduct = finalProduct;
+        this.requiredResources = requiredResources;
     }
 
     @Override
-    public void fonctionner(){
+    public void operate(){
         if (timeLeft > 0){
             timeLeft--;
             System.out.println("Produc en cours");
             return;
         }
+        if(produce()){
+            consume();
+            addResource(finalProduct);
+            timeLeft = productionTime;
+            System.out.println("Production terminée : " + finalProduct.getName());
+        } else {
+            System.out.println("Pas assez d'ingrédients pour produire " + finalProduct.getName());
+        }
+    }
 
-        /*
-         * Si on peut produire le machin, on met les ressources dans la machine
-         * Et le timeLeft devient productionTime
-         * Sinon on a pas assez d'ingrédients donc pas produisable
-         */
+    private boolean produce(){
+        for (Resource r : requiredResources) {
+            if(!getInv().contains(r)){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void consume(){
+        for (Resource r : requiredResources) {
+            getInv().remove(r);
+        }
     }
 }

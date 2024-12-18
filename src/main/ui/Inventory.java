@@ -29,8 +29,8 @@ public class Inventory {
         isVisible = false;
 
         // Initialise les dimensions et la position de l'inventaire
-        x = 100; // Exemple de position X de l'inventaire
-        y = 100; // Exemple de position Y de l'inventaire
+        x = 100; // Position X de l'inventaire
+        y = 100; // Position Y de l'inventaire // * Qui commence au coin en haut à gauche
         width = 800; // Largeur de l'inventaire
         height = 400; // Hauteur de l'inventaire
 
