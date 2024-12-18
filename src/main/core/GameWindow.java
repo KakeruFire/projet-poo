@@ -5,9 +5,15 @@ import ui.Inventory; // Pour afficher l'inventaire
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
 import Map.Map;
+import ui.Button;
 
 public class GameWindow {
     private JFrame frame;
@@ -16,7 +22,7 @@ public class GameWindow {
     private Avatar avatar;
     private Map map;
     private Inventory inv;
-    private JDialog invDialog;
+    private static Button invBtn;
 
     private static final int widthScreen = 1920 ;
     private static final int heightScreen = 830 ;
@@ -36,14 +42,14 @@ public class GameWindow {
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
         this.map = new Map(15, 35); 
-        this.inv = new Inventory();
+        this.inv = new Inventory(10, 10, 120, 30);
         initialize();
     }
 
     private void initialize() {
         frame = new JFrame("La ferme en folie");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize( widthScreen, heightScreen);
+        frame.setSize(widthScreen, heightScreen);
         frame.setLayout(new BorderLayout());
 
         // Panel principal pour la carte
@@ -52,6 +58,10 @@ public class GameWindow {
             protected void paintComponent(Graphics gc) {
                 super.paintComponent(gc);
                 map.render(gc, avatar);
+
+                if (inv.isVisible()){
+                    inv.render(gc); // Dessiner l'inventaire si c visible
+                }
             }
         };
         gamePanel.setBackground(Color.BLACK);
@@ -59,18 +69,34 @@ public class GameWindow {
 
         // Panel d'état du jeu (barres de vie, mana, etc.)
         statePanel = new GameStatePanel(avatar);
-        frame.add(statePanel, BorderLayout.SOUTH);
 
         // Gestion des entrées clavier
         frame.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
                 handleKeyPress(e);
-                if (e.getKeyCode() == KeyEvent.VK_I) {
-                    toggleInventory();
-                }
             }
         });
+
+        invBtn = new Button(100, statePanel.getHeight(), 120, 30, "Inventaire");
+        invBtn.setActionListener(() -> toggleInventory());
+
+        statePanel.setLayout(new FlowLayout(FlowLayout.LEFT));
+        statePanel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e){
+                invBtn.handleClick(e.getX(), e.getY());
+            }
+
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                // Optionnel : gérer l'état survolé
+                invBtn.setHovered(invBtn.isClicked(e.getX(), e.getY()));
+                statePanel.repaint(); // Repeindre pour mettre à jour l'état visuel
+            }
+        });
+        frame.add(statePanel, BorderLayout.SOUTH);
+
         frame.setVisible(true);
         frame.requestFocusInWindow();
     }
@@ -79,23 +105,9 @@ public class GameWindow {
      * Affiche ou cache l'inventaire.
      */
     private void toggleInventory() {
-        if (invDialog == null || !invDialog.isVisible()) {
-            showInventory();
-        } else {
-            invDialog.dispose();
-        }
-    }
-
-    /**
-     * Affiche l'inventaire dans une fenêtre flottante.
-     */
-    private void showInventory() {
-        invDialog = new JDialog(frame, "Inventaire", false);
-        invDialog.setSize(300, 400);
-        invDialog.setLocationRelativeTo(frame);
-        invDialog.add(inv);
-        invDialog.setFocusableWindowState(false); // Empêche le focus de bloquer le KeyListener
-        invDialog.setVisible(true);
+        inv.toggleVisibility();
+        gamePanel.repaint();
+        statePanel.repaint();
     }
 
     private void handleKeyPress(KeyEvent e) {
@@ -119,15 +131,21 @@ public class GameWindow {
         avatar.update(); // Mettre à jour la position de l'avatar
         gamePanel.repaint(); // Redessiner la carte et l'avatar
     }
-    
-
-    private void renderGame() {
-        // Redessiner les composants graphiques
-        gamePanel.repaint();
-        statePanel.update();
-    }
 
     public void stop() {
         running = false; // Arrêter la boucle de jeu
+    }
+
+    // * Getter des dimensions de la fenêtre du jeu
+    public static int getWidthscreen() {
+        return widthScreen;
+    }
+
+    public static int getHeightscreen() {
+        return heightScreen;
+    }
+
+    public static Button getInvBtn() {
+        return invBtn;
     }
 }

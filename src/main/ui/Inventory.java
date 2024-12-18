@@ -1,175 +1,140 @@
 package ui;
 
-import javax.swing.*;
+import ui.Button;
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.List;
-import Sprite.Sprite; // Importation de la classe Sprite pour dessiner les ressources visuelles
+import Sprite.Resource;
 
 /**
- * Classe Inventory permettant au joueur d'accéder à son inventaire ou à celui d'une machine.
+ * La classe Inventory gère l'affichage des ressources possédées par le joueur
+ * ainsi que le bouton pour ouvrir/fermer l'inventaire.
  */
-public class Inventory extends JPanel {
-    // Liste des ressources
-    private List<Resource> resources;
+public class Inventory {
+    private ArrayList<Resource> resources; // Liste des ressources dans l'inventaire
+    private boolean isVisible; // Indique si l'inventaire est actuellement affiché
+    private Button invBtn; // Bouton pour ouvrir/fermer l'inventaire
+    private int x, y, width, height; // Dimensions et position de l'inventaire
 
     /**
-     * Classe interne pour représenter une ressource avec son nom, sa quantité et son sprite visuel.
-     */
-    private static class Resource {
-        private String name;
-        private int amount;
-        private Sprite sprite;
-
-        public Resource(String name, int amount, Sprite sprite) {
-            this.name = name;
-            this.amount = amount;
-            this.sprite = sprite;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public int getAmount() {
-            return amount;
-        }
-
-        public void addAmount(int value) {
-            this.amount += value;
-        }
-
-        public void subtractAmount(int value) {
-            this.amount -= value;
-        }
-
-        public Sprite getSprite() {
-            return sprite;
-        }
-    }
-
-    /**
-     * Constructeur pour initialiser un inventaire vide.
-     */
-    public Inventory() {
-        this.resources = new ArrayList<>();
-        setLayout(new BorderLayout());
-        setBackground(Color.LIGHT_GRAY);
-        updateInventoryDisplay();
-    }
-
-    /**
-     * Ajouter une ressource à l'inventaire avec son sprite.
+     * Constructeur de la classe Inventory.
      *
-     * @param resourceName Nom de la ressource.
-     * @param amount       Quantité à ajouter.
-     * @param sprite       Sprite représentant visuellement la ressource.
+     * @param buttonX Position X du bouton pour ouvrir l'inventaire.
+     * @param buttonY Position Y du bouton pour ouvrir l'inventaire.
+     * @param buttonWidth Largeur du bouton.
+     * @param buttonHeight Hauteur du bouton.
      */
-    public void addResource(String resourceName, int amount, Sprite sprite) {
-        if (amount <= 0) return;
+    public Inventory(int buttonX, int buttonY, int buttonWidth, int buttonHeight) {
+        // Initialise la liste des ressources
+        resources = new ArrayList<>();
+        isVisible = false;
 
-        for (Resource resource : resources) {
-            if (resource.getName().equals(resourceName)) {
-                resource.addAmount(amount);
-                updateInventoryDisplay();
-                return;
-            }
-        }
-        resources.add(new Resource(resourceName, amount, sprite));
-        updateInventoryDisplay();
+        // Initialise les dimensions et la position de l'inventaire
+        x = 100; // Exemple de position X de l'inventaire
+        y = 100; // Exemple de position Y de l'inventaire
+        width = 800; // Largeur de l'inventaire
+        height = 400; // Hauteur de l'inventaire
+
+        // Initialise le bouton pour ouvrir/fermer l'inventaire
+        invBtn = new Button(buttonX, buttonY, buttonWidth, buttonHeight, "Inventaire");
     }
 
     /**
-     * Retirer une ressource de l'inventaire.
-     *
-     * @param resourceName Nom de la ressource.
-     * @param amount       Quantité à retirer.
+     * Méthode qui renvoie la valeur bouléenne de l'affichage de l'inventaire.
+     * 
+     * @return isVisible si l'inventaire doit être affiché ou pas.
      */
-    public void removeResource(String resourceName, int amount) {
-        if (amount <= 0) return;
+    public boolean isVisible() {
+        return isVisible;
+    }
 
-        for (int i = 0; i < resources.size(); i++) {
-            Resource resource = resources.get(i);
-            if (resource.getName().equals(resourceName)) {
-                if (resource.getAmount() <= amount) {
-                    resources.remove(i);
-                } else {
-                    resource.subtractAmount(amount);
+    public Button getInvBtn() {
+        return invBtn;
+    }
+
+    /**
+     * Ajoute une ressource à l'inventaire.
+     *
+     * @param resource La ressource à ajouter.
+     */
+    public void addResource(Resource resource) {
+        resources.add(resource);
+    }
+
+    /**
+     * Méthode qui affiche ou pas l'inventaire.
+     */
+    public void toggleVisibility(){
+        isVisible = !isVisible;
+    }
+
+    /**
+     * Méthode pour afficher/masquer l'inventaire en fonction du clic sur le bouton.
+     *
+     * @param mouseX Position X du clic de la souris.
+     * @param mouseY Position Y du clic de la souris.
+     */
+    public void handleButtonClick(int mouseX, int mouseY) {
+        if (invBtn.isClicked(mouseX, mouseY)) {
+            isVisible = !isVisible; // Bascule l'état d'affichage
+        }
+    }
+
+    /**
+     * Méthode pour dessiner l'inventaire et le bouton.
+     *
+     * @param gc Le contexte graphique utilisé pour dessiner.
+     */
+    public void render(Graphics gc) {
+        // Dessiner le bouton
+        invBtn.render(gc);
+
+        // Si l'inventaire est visible, dessiner l'arrière-plan et les ressources
+        if (isVisible) {
+            // Dessiner l'arrière-plan de l'inventaire
+            gc.setColor(new Color(50, 50, 50, 200)); // Fond semi-transparent
+            gc.fillRect(x, y, width, height);
+
+            // Dessiner les bordures de l'inventaire
+            gc.setColor(Color.WHITE);
+            gc.drawRect(x, y, width, height);
+
+            // Dessiner les ressources dans l'inventaire
+            int padding = 10;
+            int resourceSize = 50; // Taille des icônes de ressource
+            int startX = x + padding;
+            int startY = y + padding;
+            int currentX = startX;
+            int currentY = startY;
+
+            for (Resource resource : resources) {
+                // Afficher l'image de la ressource
+                gc.drawImage(resource.getImage(), currentX, currentY, resourceSize, resourceSize, null);
+
+                // Afficher le nom de la ressource
+                gc.setColor(Color.WHITE);
+                gc.setFont(new Font("Arial", Font.PLAIN, 12));
+                gc.drawString(resource.getName(), currentX, currentY + resourceSize + 15);
+
+                // Afficher la rareté
+                gc.drawString("Rareté: " + resource.getRarity(), currentX, currentY + resourceSize + 30);
+
+                // Mettre à jour les coordonnées pour la prochaine ressource
+                currentX += resourceSize + padding;
+                if (currentX + resourceSize > x + width - padding) {
+                    currentX = startX;
+                    currentY += resourceSize + 40; // Sauter à la ligne suivante
                 }
-                updateInventoryDisplay();
-                return;
             }
         }
     }
 
     /**
-     * Combiner les ressources d'un autre inventaire avec celui-ci.
+     * Met à jour l'état de survol du bouton en fonction de la position de la souris.
      *
-     * @param otherInventory Inventaire à fusionner.
+     * @param mouseX Position X de la souris.
+     * @param mouseY Position Y de la souris.
      */
-    public void combineResources(Inventory otherInventory) {
-        for (Resource otherResource : otherInventory.getResources()) {
-            addResource(otherResource.getName(), otherResource.getAmount(), otherResource.getSprite());
-        }
-    }
-
-    /**
-     * Obtenir la quantité d'une ressource.
-     *
-     * @param resourceName Nom de la ressource.
-     * @return Quantité de la ressource, 0 si absente.
-     */
-    public int getResourceAmount(String resourceName) {
-        for (Resource resource : resources) {
-            if (resource.getName().equals(resourceName)) {
-                return resource.getAmount();
-            }
-        }
-        return 0;
-    }
-
-    /**
-     * Obtenir toutes les ressources de l'inventaire.
-     *
-     * @return Liste des ressources.
-     */
-    public List<Resource> getResources() {
-        return new ArrayList<>(resources); // Retourne une copie pour éviter les modifications externes
-    }
-
-    /**
-     * Mettre à jour l'affichage de l'inventaire dans le JPanel.
-     */
-    private void updateInventoryDisplay() {
-        this.removeAll();
-
-        JPanel resourcePanel = new JPanel();
-        resourcePanel.setLayout(new GridLayout(resources.size(), 1));
-
-        for (Resource resource : resources) {
-            JPanel resourceContainer = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
-            if (resource.getSprite() != null) {
-                JLabel spriteLabel = new JLabel(new ImageIcon(resource.getSprite().getImage()));
-                spriteLabel.setPreferredSize(new Dimension(resource.getSprite().getWidth(), resource.getSprite().getHeight()));
-                resourceContainer.add(spriteLabel);
-            }
-
-            JLabel resourceLabel = new JLabel(resource.getName() + ": " + resource.getAmount());
-            resourceLabel.setFont(new Font("Arial", Font.PLAIN, 16));
-            resourceContainer.add(resourceLabel);
-
-            resourcePanel.add(resourceContainer);
-        }
-
-        if (resources.isEmpty()) {
-            JLabel emptyLabel = new JLabel("L'inventaire est vide.");
-            emptyLabel.setFont(new Font("Arial", Font.ITALIC, 16));
-            resourcePanel.add(emptyLabel);
-        }
-
-        this.add(resourcePanel, BorderLayout.CENTER);
-        this.revalidate();
-        this.repaint();
+    public void updateHoverState(int mouseX, int mouseY) {
+        invBtn.setHovered(invBtn.isClicked(mouseX, mouseY));
     }
 }

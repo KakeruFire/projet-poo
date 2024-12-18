@@ -17,6 +17,7 @@ public class Button {
     private BufferedImage image; // Image associée au bouton
     private String text; // Texte affiché sur le bouton
     private boolean isHovered; // Indique si le bouton est survolé
+    private ButtonClickListener actionListener;
 
     /**
      * Constructeur de la classe Button avec une image.
@@ -191,5 +192,27 @@ public class Button {
      */
     public void setImage(BufferedImage image) {
         this.image = image;
+    }
+
+    /**
+     * Définit un listener pour gérer l'action lorsque le bouton est cliqué.
+     *
+     * @param listener L'implémentation de l'action à exécuter.
+     */
+    public void setActionListener(ButtonClickListener listener) {
+        this.actionListener = listener;
+    }
+
+    // * Handle Click
+    /**
+     * Méthode qui appelle l'action listener si le bouton est cliqué.
+     * 
+     * @param mouseX position X
+     * @param mouseY position Y
+     */
+    public void handleClick(int mouseX, int mouseY){
+        if (isClicked(mouseX, mouseY) && actionListener != null){
+            actionListener.onClick();
+        }
     }
 }

@@ -18,6 +18,7 @@ public class GameStatePanel extends JPanel {
         super.paintComponent(gc);
         gc.setColor(Color.WHITE);
         gc.drawString("Health: " + avatar.getHealth(), 20, 25);
+        GameWindow.getInvBtn().render(gc);
     }
 
     public void update() {
