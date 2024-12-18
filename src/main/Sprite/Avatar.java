@@ -3,13 +3,13 @@ package Sprite;
 import java.awt.*;
 
 import core.Direction;
+import Map.CellPanel;
 
 public class Avatar extends Sprite{
     private int pixelX, pixelY; // Position en pixels pour animation fluide
     private int targetX, targetY; // Position cible en pixels
     private static final int SPEED = 5; // Vitesse de déplacement en pixels par frame
-    
-    public static final int CELL_SIZE = 49;
+
     private int health;
 
 
@@ -43,8 +43,8 @@ public class Avatar extends Sprite{
         if (map.canWalk(newX, newY)) {
             setX(newX);
             setY(newY);
-            targetX = getX() * CELL_SIZE;
-            targetY = getY() * CELL_SIZE;
+            targetX = getX() * CellPanel.CELL_SIZE;
+            targetY = getY() * CellPanel.CELL_SIZE;
         }
     }
 
@@ -60,12 +60,12 @@ public class Avatar extends Sprite{
     public void render(Graphics gc) {
         if (getImage() != null) {
             // Affiche l'image de l'avatar à la position pixelisée
-            gc.drawImage(getImage(), pixelX, pixelY, CELL_SIZE, CELL_SIZE, null);
+            gc.drawImage(getImage(), pixelX, pixelY, CellPanel.CELL_SIZE, CellPanel.CELL_SIZE, null);
         } else {
             // Si aucune image n'est définie, dessiner un cercle rouge
             System.out.println("Pas d'image trouvée pour l'avatar.");
             gc.setColor(Color.RED);
-            gc.fillOval(pixelX, pixelY, CELL_SIZE, CELL_SIZE);
+            gc.fillOval(pixelX, pixelY, CellPanel.CELL_SIZE, CellPanel.CELL_SIZE);
         }
     }
 

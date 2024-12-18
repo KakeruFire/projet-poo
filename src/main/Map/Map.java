@@ -6,9 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import Sprite.* ;
+import Sprite.ResourceType.Wood;
+import Sprite.ResourceType.Fruit;
 
 public class Map {
     private List<List<CellPanel>> grid;
+    private List<Resource> resources; // Liste des ressources sur la carte
     private int rows;
     private int cols;
 
@@ -16,6 +19,7 @@ public class Map {
         this.rows = rows;
         this.cols = cols;
         this.grid = new ArrayList<>();
+        this.resources = new ArrayList<>();
 
         for (int i = 0; i < rows; i++) {
             List<CellPanel> row = new ArrayList<>();
@@ -25,7 +29,27 @@ public class Map {
             }
             grid.add(row);
         }
+
+         // Ajout des ressources sur la carte
+         spawnResources();
     }
+
+    // Méthode pour générer des ressources sur la carte
+    private void spawnResources() {
+        for (int i = 0; i < 5; i++) { // Crée 5 ressources pour l'exemple
+            int x, y;
+            // Placement aléatoire de ressources sur des cases walkables
+            do {
+                x = (int)(Math.random() * cols); // Générer un nombre aléatoire pour X
+                y = (int)(Math.random() * rows); // Générer un nombre aléatoire pour Y
+            } while (!grid.get(y).get(x).isWalkable()); // Assure que la case est walkable
+    
+            // Créer une ressource aléatoire (Wood ou Fruit)
+            Resource ressource = (i % 2 == 0) ? new Wood(x, y) : new Fruit(x, y);
+            resources.add(ressource); // Ajouter la ressource à la liste
+        }
+    }
+    
 
     public boolean canWalk(int x, int y) {
         if (x < 0 || x >= cols || y < 0 || y >= rows) return false;
@@ -38,7 +62,18 @@ public class Map {
                 cell.render(gc);
             }
         }
+
+        for (Resource ressource : resources) {
+            ressource.render(gc);
+        }
+
         // Dessiner le héros
         hero.render(gc);
     }
+
+    // Getter pour les ressources (utile pour la gestion des récoltes)
+    public List<Resource> getRessources() {
+        return resources;
+    }
+    
 }

@@ -4,7 +4,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import ui.ResourceLoader;
 
-class CellPanel {
+public class CellPanel {
     public static final int CELL_SIZE = 49 ;
     private int x;
     private int y;
