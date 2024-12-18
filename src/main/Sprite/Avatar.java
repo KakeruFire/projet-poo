@@ -9,7 +9,7 @@ public class Avatar extends Sprite{
     private int targetX, targetY; // Position cible en pixels
     private static final int SPEED = 5; // Vitesse de déplacement en pixels par frame
     
-    public static final int CELL_SIZE = 40;
+    public static final int CELL_SIZE = 49;
     private int health;
 
 

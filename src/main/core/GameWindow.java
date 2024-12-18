@@ -2,18 +2,13 @@ package core;
 
 import Sprite.Avatar;
 import ui.Inventory; // Pour afficher l'inventaire
+import Map.Map;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
-import Map.Map;
-import ui.Button;
 
 public class GameWindow {
     private JFrame frame;
@@ -22,7 +17,6 @@ public class GameWindow {
     private Avatar avatar;
     private Map map;
     private Inventory inv;
-    private static Button invBtn;
 
     private static final int widthScreen = 1920 ;
     private static final int heightScreen = 830 ;
@@ -41,8 +35,9 @@ public class GameWindow {
 
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
-        this.map = new Map(15, 35); 
-        this.inv = new Inventory(10, 10, 120, 30);
+        this.map = new Map(15, 31); 
+
+        this.inv = new Inventory(); // Initialisation de l'inventaire
         initialize();
     }
 
@@ -68,7 +63,7 @@ public class GameWindow {
         frame.add(gamePanel, BorderLayout.CENTER);
 
         // Panel d'état du jeu (barres de vie, mana, etc.)
-        statePanel = new GameStatePanel(avatar);
+        statePanel = new GameStatePanel(avatar, inv);
 
         // Gestion des entrées clavier
         frame.addKeyListener(new KeyAdapter() {
@@ -78,37 +73,13 @@ public class GameWindow {
             }
         });
 
-        invBtn = new Button(100, statePanel.getHeight(), 120, 30, "Inventaire");
-        invBtn.setActionListener(() -> toggleInventory());
-
-        statePanel.setLayout(new FlowLayout(FlowLayout.LEFT));
-        statePanel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e){
-                invBtn.handleClick(e.getX(), e.getY());
-            }
-
-            @Override
-            public void mouseMoved(MouseEvent e) {
-                // Optionnel : gérer l'état survolé
-                invBtn.setHovered(invBtn.isClicked(e.getX(), e.getY()));
-                statePanel.repaint(); // Repeindre pour mettre à jour l'état visuel
-            }
-        });
+        
         frame.add(statePanel, BorderLayout.SOUTH);
 
         frame.setVisible(true);
         frame.requestFocusInWindow();
     }
 
-    /**
-     * Affiche ou cache l'inventaire.
-     */
-    private void toggleInventory() {
-        inv.toggleVisibility();
-        gamePanel.repaint();
-        statePanel.repaint();
-    }
 
     private void handleKeyPress(KeyEvent e) {
         switch (e.getKeyCode()) {
@@ -136,16 +107,4 @@ public class GameWindow {
         running = false; // Arrêter la boucle de jeu
     }
 
-    // * Getter des dimensions de la fenêtre du jeu
-    public static int getWidthscreen() {
-        return widthScreen;
-    }
-
-    public static int getHeightscreen() {
-        return heightScreen;
-    }
-
-    public static Button getInvBtn() {
-        return invBtn;
-    }
 }
