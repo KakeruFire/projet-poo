@@ -6,7 +6,10 @@ import java.awt.Graphics;
 import Sprite.Resource;
 
 public class Wood extends Resource {
-    public Wood(int x, int y, int width, int height, String imagePath) {
+
+    private static String imagePath = "Resources/Wood.png" ;
+
+    public Wood(int x, int y, int width, int height) {
         super("Wood", 1, 2000, x, y, width, height, imagePath);
     }
 

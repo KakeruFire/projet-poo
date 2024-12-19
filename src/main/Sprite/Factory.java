@@ -11,9 +11,13 @@ public class Factory extends Machine{
     private int timeLeft;
     private Resource finalProduct;
     private ArrayList<Resource> requiredResources;
-    private BufferedImage image;
 
-    public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, String imagePath, int x, int y, int width, int height){
+    
+    private static String imagePath = "Buildings/Factory.png" ;
+    private static int width = 35 ;
+    private static int height = 35 ;
+
+    public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, int x, int y){
         super("Factory", capacity, imagePath, x, y, width, height);
         this.productionTime = productionTime;
         this.timeLeft = 0;
@@ -53,7 +57,8 @@ public class Factory extends Machine{
         }
     }
 
+    @Override
     public void render(Graphics gc){
-        gc.drawImage(image, getX() + 30, getY() + 30, null);
+        super.render(gc) ;
     }
 }

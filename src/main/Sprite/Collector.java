@@ -9,12 +9,14 @@ import ui.ResourceLoader;
 
 public class Collector extends Machine {
     private Resource resourceType;
-    private BufferedImage collectorImg;
 
-    public Collector(Resource resourceType, int capacity, String imagePath, int x, int y, int width, int height){
+    private static String imagePath = "Buildings/Collector.png" ;
+    private static int width = 35 ;
+    private static int height = 35 ;
+
+    public Collector(Resource resourceType, int capacity, int x, int y){
         super("Collector", capacity, imagePath, x, y, width, height);
         this.resourceType = resourceType;
-        this.collectorImg = ResourceLoader.loadImage("factory.png");
     }
 
     @Override
@@ -27,13 +29,9 @@ public class Collector extends Machine {
         }
     }
 
+    @Override
     public void render(Graphics gc){
-        if (collectorImg != null) {
-            gc.drawImage(collectorImg, getX() * CellPanel.CELL_SIZE, getY() * CellPanel.CELL_SIZE, getWidth(), getHeight(), null);
-        } else {
-            gc.setColor(Color.RED); // Couleur par défaut si l'image est introuvable
-            gc.fillRect(getX() * CellPanel.CELL_SIZE, getY() * CellPanel.CELL_SIZE, getWidth(), getHeight());
-        }
+        super.render(gc) ;
     }
 
     public boolean isClicked(int mouseX, int mouseY) {

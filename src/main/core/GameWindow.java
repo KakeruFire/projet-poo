@@ -1,9 +1,10 @@
 package core;
 
 import Sprite.Avatar;
-//import Sprite.Factory;
-//import Sprite.ResourceType.Wood;
 import Sprite.Collector;
+import Sprite.Machine;
+import Sprite.Resource;
+import Sprite.ResourceType.Wood;
 import ui.Inventory; // Pour afficher l'inventaire
 import Map.Map;
 import ui.Button;
@@ -23,8 +24,6 @@ public class GameWindow {
     private Map map;
     private Inventory inv;
     private static Button invBtn;
-    private Collector collec;
-    //private Factory facto;
 
     private static final int widthScreen = 1920 ;
     private static final int heightScreen = 830 ;
@@ -45,6 +44,8 @@ public class GameWindow {
         this.avatar = avatar;
         this.map = new Map(15, 35); 
         this.inv = new Inventory(10, 10, 120, 30);
+        Resource woodResource = new Wood(0, 0,35,35); // Exemple d'initialisation de ressource
+        map.spawnCollector(woodResource, 10); // Ajoute un collecteur sur la carte
         initialize();
     }
 
@@ -70,12 +71,15 @@ public class GameWindow {
 
         gamePanel.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e){
+            public void mouseClicked(MouseEvent e) {
                 int mouseX = e.getX();
                 int mouseY = e.getY();
-                if(collec.isClicked(mouseX, mouseY)){
-                    System.out.println("RECOLTEUSE CLIQUEE");
-                    // TODO: Ajouter la logique ici après le clic.
+        
+                Machine clickedMachine = map.getMachineAt(mouseX, mouseY);
+                if (clickedMachine != null) {
+                    clickedMachine.operate();
+                } else {
+                    System.out.println("Aucune machine détectée à cet endroit.");
                 }
             }
         });

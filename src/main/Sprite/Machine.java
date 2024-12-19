@@ -6,6 +6,7 @@ public abstract class Machine extends Sprite {
     private String type;
     private int capacity;
     private ArrayList<Resource> inv; // Différent de Inventory
+
     
     public Machine(String type, int capacity, String imagePath, int x, int y, int width, int height){
         super(imagePath,x, y, width, height);
@@ -44,4 +45,5 @@ public abstract class Machine extends Sprite {
     public boolean isClicked(int mouseX, int mouseY){
         return mouseX >= getX() && mouseX <= getX() + getWidth() && mouseY >= getY() && mouseY <= getY() + getHeight();
     }
+    
 }
