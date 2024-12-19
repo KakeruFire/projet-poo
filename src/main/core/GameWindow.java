@@ -1,19 +1,19 @@
 package core;
 
 import Sprite.Avatar;
+//import Sprite.Factory;
+//import Sprite.ResourceType.Wood;
+import Sprite.Collector;
 import ui.Inventory; // Pour afficher l'inventaire
+import Map.Map;
+import ui.Button;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-
-import Map.Map;
-import ui.Button;
 
 public class GameWindow {
     private JFrame frame;
@@ -23,6 +23,8 @@ public class GameWindow {
     private Map map;
     private Inventory inv;
     private static Button invBtn;
+    private Collector collec;
+    //private Factory facto;
 
     private static final int widthScreen = 1920 ;
     private static final int heightScreen = 830 ;
@@ -32,16 +34,18 @@ public class GameWindow {
     private static final long OPTIMAL_TIME = 1_000_000_000 / TARGET_FPS; // Temps par frame en nanosecondes
 
     public int getWidthScreen () {
-        return widthScreen ;
+        return widthScreen;
     }
 
     public int heightScreen () {
-        return heightScreen ;
+        return heightScreen;
     }
 
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
         this.map = new Map(15, 35); 
+        //this.collec = collec;
+        //this.facto = new Factory(10, 500, 'ressource potentiel', "recette", 5, 5, 30, 30);
         this.inv = new Inventory(10, 10, 120, 30);
         initialize();
     }
@@ -58,7 +62,6 @@ public class GameWindow {
             protected void paintComponent(Graphics gc) {
                 super.paintComponent(gc);
                 map.render(gc, avatar);
-
                 if (inv.isVisible()){
                     inv.render(gc); // Dessiner l'inventaire si c visible
                 }
@@ -66,6 +69,18 @@ public class GameWindow {
         };
         gamePanel.setBackground(Color.BLACK);
         frame.add(gamePanel, BorderLayout.CENTER);
+
+        gamePanel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e){
+                int mouseX = e.getX();
+                int mouseY = e.getY();
+                if(collec.isClicked(mouseX, mouseY)){
+                    System.out.println("RECOLTEUSE CLIQUEE");
+                    // TODO: Ajouter la logique ici après le clic.
+                }
+            }
+        });
 
         // Panel d'état du jeu (barres de vie, mana, etc.)
         statePanel = new GameStatePanel(avatar);

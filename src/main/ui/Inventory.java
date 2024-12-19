@@ -99,15 +99,34 @@ public class Inventory {
             gc.drawRect(x, y, width, height);
 
             // Dessiner les ressources dans l'inventaire
-            int padding = 10;
-            int resourceSize = 50; // Taille des icônes de ressource
-            int startX = x + padding;
-            int startY = y + padding;
-            int currentX = startX;
-            int currentY = startY;
+            // Configuration du tableau
+            int cols = 4; // Nombre de colonnes
+            int rows = 3; // Nombre de lignes
+            int cellWidth = width / cols; // Largeur d'une cellule
+            int cellHeight = height / rows; // Hauteur d'une cellule
 
-            for (Resource resource : resources) {
+            // Dessiner les lignes de la grille
+            gc.setColor(Color.GRAY);
+            for (int i = 1; i < cols; i++) {
+                int lineX = x + i * cellWidth;
+                gc.drawLine(lineX, y, lineX, y + height);
+            }
+            for (int i = 1; i < rows; i++) {
+                int lineY = y + i * cellHeight;
+                gc.drawLine(x, lineY, x + width, lineY);
+            }
+
+            // Dessiner les ressources dans l'inventaire
+            int resourceSize = Math.min(cellWidth, cellHeight) - 20; // Taille des icônes de ressource
+            for (int i = 0; i < Math.min(resources.size(), cols * rows); i++) {
+                int col = i % cols;
+                int row = i / cols;
+
+                int currentX = x + col * cellWidth + (cellWidth - resourceSize) / 2;
+                int currentY = y + row * cellHeight + (cellHeight - resourceSize) / 2;
+
                 // Afficher l'image de la ressource
+                Resource resource = resources.get(i);
                 gc.drawImage(resource.getImage(), currentX, currentY, resourceSize, resourceSize, null);
 
                 // Afficher le nom de la ressource
@@ -117,13 +136,6 @@ public class Inventory {
 
                 // Afficher la rareté
                 gc.drawString("Rareté: " + resource.getRarity(), currentX, currentY + resourceSize + 30);
-
-                // Mettre à jour les coordonnées pour la prochaine ressource
-                currentX += resourceSize + padding;
-                if (currentX + resourceSize > x + width - padding) {
-                    currentX = startX;
-                    currentY += resourceSize + 40; // Sauter à la ligne suivante
-                }
             }
         }
     }

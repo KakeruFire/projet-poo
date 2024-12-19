@@ -40,4 +40,8 @@ public abstract class Machine extends Sprite {
     }
 
     public abstract void operate();
+
+    public boolean isClicked(int mouseX, int mouseY){
+        return mouseX >= getX() && mouseX <= getX() + getWidth() && mouseY >= getY() && mouseY <= getY() + getHeight();
+    }
 }

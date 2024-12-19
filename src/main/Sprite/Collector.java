@@ -1,18 +1,20 @@
 package Sprite;
 
+import java.awt.Color;
 import java.awt.Graphics;
-import java.awt.Image;
+import java.awt.image.BufferedImage;
 
-import javax.swing.ImageIcon;
+import Map.CellPanel;
+import ui.ResourceLoader;
 
 public class Collector extends Machine {
     private Resource resourceType;
-    private Image collectorImg;
+    private BufferedImage collectorImg;
 
     public Collector(Resource resourceType, int capacity, int x, int y, int width, int height){
         super("Collector", capacity, x, y, width, height);
         this.resourceType = resourceType;
-        this.collectorImg = new ImageIcon("assets/collector.png").getImage();
+        this.collectorImg = ResourceLoader.loadImage("factory.png");
     }
 
     @Override
@@ -26,6 +28,17 @@ public class Collector extends Machine {
     }
 
     public void render(Graphics gc){
-        gc.drawImage(collectorImg, getX() * 32, getY() * 32, null);
+        if (collectorImg != null) {
+            gc.drawImage(collectorImg, getX() * CellPanel.CELL_SIZE, getY() * CellPanel.CELL_SIZE, getWidth(), getHeight(), null);
+        } else {
+            gc.setColor(Color.RED); // Couleur par défaut si l'image est introuvable
+            gc.fillRect(getX() * CellPanel.CELL_SIZE, getY() * CellPanel.CELL_SIZE, getWidth(), getHeight());
+        }
+    }
+
+    public boolean isClicked(int mouseX, int mouseY) {
+        int screenX = getX() * CellPanel.CELL_SIZE;
+        int screenY = getY() * CellPanel.CELL_SIZE;
+        return mouseX >= screenX && mouseX <= screenX + getWidth() && mouseY >= screenY && mouseY <= screenY + getHeight();
     }
 }

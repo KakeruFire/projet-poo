@@ -40,5 +40,8 @@ public class Map {
         }
         // Dessiner le héros
         hero.render(gc);
+        /*if (collec != null) {
+            collec.render(gc);
+        }*/
     }
 }

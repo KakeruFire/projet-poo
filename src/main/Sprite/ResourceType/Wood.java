@@ -1,5 +1,8 @@
 package Sprite.ResourceType;
 
+import java.awt.Color;
+import java.awt.Graphics;
+
 import Sprite.Resource;
 
 public class Wood extends Resource {
@@ -10,5 +13,14 @@ public class Wood extends Resource {
     @Override
     public long getCooldownDuration() {
         return 5000; // 5 secondes de recharge pour le bois
+    }
+
+    @Override
+    public void render(Graphics gc) {
+        super.render(gc); // Appelle le rendu du sprite
+        if (!isAvailable()) {
+            gc.setColor(Color.RED); // Dessine une indication si indisponible
+            gc.drawString("Indisponible", getX(), getY() - 10);
+        }
     }
 }

@@ -1,12 +1,17 @@
 package Sprite;
 
 import java.util.ArrayList;
+import java.awt.image.BufferedImage;
+import java.awt.Graphics;
+
+import ui.ResourceLoader;
 
 public class Factory extends Machine{
     private int productionTime;
     private int timeLeft;
     private Resource finalProduct;
     private ArrayList<Resource> requiredResources;
+    private BufferedImage image;
 
     public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, int x, int y, int width, int height){
         super("Factory", capacity, x, y, width, height);
@@ -14,6 +19,7 @@ public class Factory extends Machine{
         this.timeLeft = 0;
         this.finalProduct = finalProduct;
         this.requiredResources = requiredResources;
+        this.image = ResourceLoader.loadImage("factory.png");
     }
 
     @Override
@@ -46,5 +52,9 @@ public class Factory extends Machine{
         for (Resource r : requiredResources) {
             getInv().remove(r);
         }
+    }
+
+    public void render(Graphics gc){
+        gc.drawImage(image, getX() + 30, getY() + 30, null);
     }
 }
