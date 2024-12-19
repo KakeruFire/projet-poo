@@ -2,6 +2,8 @@ package Sprite;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+
+import Map.CellPanel;
 import ui.ResourceLoader;
 
 /**
@@ -28,8 +30,8 @@ public class Sprite {
      * @param height entier représentant la hauteur du Sprite.
      */
     public Sprite(int x, int y, int width, int height) {
-        this.x = x;
-        this.y = y;
+        this.x = x * CellPanel.CELL_SIZE;
+        this.y = y * CellPanel.CELL_SIZE;
         this.width = width;
         this.height = height;
     }

@@ -23,7 +23,18 @@ public abstract class Resource extends Sprite {
         this.isHarvesting = false;
     }
 
-    public abstract void collect () ;
+    // Méthode pour collecter la ressource
+    public void collect() {
+        if (isAvailable) {
+            System.out.println("recolte instante active");
+            // Si la récolte est instantanée
+            instantHarvest();
+        } else if (!isHarvesting) {
+            System.out.println("recolte laborieuse active");
+            // Si la récolte est laborieuse
+            startLaboriousHarvest();
+        }
+    }
 
     // Méthode pour démarrer une récolte laborieuse
     public void startLaboriousHarvest() {

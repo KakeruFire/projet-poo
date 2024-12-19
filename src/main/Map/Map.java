@@ -11,7 +11,7 @@ import Sprite.ResourceType.Fruit;
 
 public class Map {
     private List<List<CellPanel>> grid;
-    private List<Resource> resources; // Liste des ressources sur la carte
+    private ArrayList<Resource> resources; // Liste des ressources sur la carte
     private int rows;
     private int cols;
 
@@ -65,14 +65,26 @@ public class Map {
 
         for (Resource ressource : resources) {
             ressource.render(gc);
+            System.out.println("Ressource dessinée aux coordonnées (cellules) : " 
+                           + ressource.getX() + ", " + ressource.getY());
         }
 
         // Dessiner le héros
         hero.render(gc);
     }
 
+    public Resource getResourceAt(int x, int y) {
+        for (Resource resource : resources) {
+            if (resource.getX() == x && resource.getY() == y) {
+                return resource; // Retourne la ressource trouvée
+            }
+        }
+        return null; // Aucun résultat
+    }
+    
+
     // Getter pour les ressources (utile pour la gestion des récoltes)
-    public List<Resource> getRessources() {
+    public ArrayList<Resource> getRessources() {
         return resources;
     }
     

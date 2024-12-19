@@ -1,8 +1,10 @@
 package Sprite;
 
 import java.awt.*;
+import java.util.ArrayList;
 
 import core.Direction;
+import ui.Inventory;
 import Map.CellPanel;
 
 public class Avatar extends Sprite{
@@ -12,10 +14,17 @@ public class Avatar extends Sprite{
 
     private int health;
 
+    private Inventory inventory; // Inventaire de l'avatar
+    private boolean isHarvesting; // Indique si l'avatar est en train de récolter
+
+
 
     public Avatar(String imagePath, int x, int y, int width, int height) {
         super(imagePath, x, y, width, height);
         this.health = 100 ;
+        
+        this.inventory = new Inventory();
+        this.isHarvesting = false;
     }
 
 
@@ -56,6 +65,18 @@ public class Avatar extends Sprite{
         if (pixelY > targetY) pixelY = Math.max(pixelY - SPEED, targetY);
     }
 
+    public void interactWithResource(Resource resource, ArrayList<Resource> resources) {
+        if (resource.getX() == this.getX() && resource.getY() == this.getY()) {
+            // Marquer la ressource comme collectée
+            resource.collect();
+            // Ajouter la ressource à l'inventaire
+            inventory.addResource(resource);
+            // Retirer la ressource de la liste
+            resources.remove(resource);
+        }
+    }
+    
+
     @Override
     public void render(Graphics gc) {
         if (getImage() != null) {
@@ -67,6 +88,11 @@ public class Avatar extends Sprite{
             gc.setColor(Color.RED);
             gc.fillOval(pixelX, pixelY, CellPanel.CELL_SIZE, CellPanel.CELL_SIZE);
         }
+    }
+
+    // Méthode pour récupérer l'inventaire de l'avatar
+    public Inventory getInventory() {
+        return inventory;
     }
 
 }

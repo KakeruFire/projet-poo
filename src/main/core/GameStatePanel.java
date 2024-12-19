@@ -15,9 +15,9 @@ public class GameStatePanel extends JPanel {
     private Inventory inventory;
     private Button invBtn;
 
-    public GameStatePanel(Avatar hero, Inventory inventory) {
+    public GameStatePanel(Avatar hero) {
         this.avatar = hero;
-        this.inventory = inventory;
+        this.inventory = avatar.getInventory(); 
 
         setPreferredSize(new Dimension(800, 50));
         setBackground(Color.DARK_GRAY);

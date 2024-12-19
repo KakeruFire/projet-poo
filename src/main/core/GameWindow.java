@@ -1,13 +1,20 @@
 package core;
 
 import Sprite.Avatar;
+import Sprite.Resource;
+import Sprite.Sprite;
 import ui.Inventory; // Pour afficher l'inventaire
+import Map.CellPanel;
 import Map.Map;
 
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 
 public class GameWindow {
@@ -37,7 +44,7 @@ public class GameWindow {
         this.avatar = avatar;
         this.map = new Map(15, 31); 
 
-        this.inv = new Inventory(); // Initialisation de l'inventaire
+        this.inv = avatar.getInventory() ; 
         initialize();
     }
 
@@ -63,7 +70,14 @@ public class GameWindow {
         frame.add(gamePanel, BorderLayout.CENTER);
 
         // Panel d'état du jeu (barres de vie, mana, etc.)
-        statePanel = new GameStatePanel(avatar, inv);
+        statePanel = new GameStatePanel(avatar);
+
+        gamePanel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                handleMouseClick(e);
+            }
+        });        
 
         // Gestion des entrées clavier
         frame.addKeyListener(new KeyAdapter() {
@@ -92,6 +106,24 @@ public class GameWindow {
         gamePanel.repaint();
         statePanel.update();
     }
+
+    private void handleMouseClick(MouseEvent e) {
+        int clickX = e.getX() / CellPanel.CELL_SIZE; // Convertir les pixels en coordonnées logiques
+        int clickY = e.getY() / CellPanel.CELL_SIZE;
+
+        System.out.println("Clic détecté aux coordonnées (pixels) : " + e.getX() + ", " + e.getY());
+        System.out.println("Clic converti en position cellule : " + clickX + ", " + clickY);
+    
+        for (Resource resource : map.getRessources()) {
+            System.out.println("Vérification de la ressource à la position : " + resource.getX() + ", " + resource.getY());
+            if (resource.getX() == clickX && resource.getY() == clickY) {
+                System.out.println("Ressource trouvée ! Interaction avec l'avatar.");
+                avatar.interactWithResource(resource, map.getRessources());
+                break;
+            }
+        }
+        gamePanel.repaint();
+    }    
 
     public void start() {
         Timer timer = new Timer(16, e -> updateGame()); // 60 FPS
