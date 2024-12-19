@@ -13,13 +13,12 @@ public class Factory extends Machine{
     private ArrayList<Resource> requiredResources;
     private BufferedImage image;
 
-    public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, int x, int y, int width, int height){
-        super("Factory", capacity, x, y, width, height);
+    public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, String imagePath, int x, int y, int width, int height){
+        super("Factory", capacity, imagePath, x, y, width, height);
         this.productionTime = productionTime;
         this.timeLeft = 0;
         this.finalProduct = finalProduct;
         this.requiredResources = requiredResources;
-        this.image = ResourceLoader.loadImage("factory.png");
     }
 
     @Override

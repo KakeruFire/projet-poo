@@ -7,8 +7,8 @@ public abstract class Machine extends Sprite {
     private int capacity;
     private ArrayList<Resource> inv; // Différent de Inventory
     
-    public Machine(String type, int capacity, int x, int y, int width, int height){
-        super(x, y, width, height);
+    public Machine(String type, int capacity, String imagePath, int x, int y, int width, int height){
+        super(imagePath,x, y, width, height);
         this.type = type;
         this.capacity = capacity;
         this.inv = new ArrayList<>();

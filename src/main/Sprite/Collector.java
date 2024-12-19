@@ -11,8 +11,8 @@ public class Collector extends Machine {
     private Resource resourceType;
     private BufferedImage collectorImg;
 
-    public Collector(Resource resourceType, int capacity, int x, int y, int width, int height){
-        super("Collector", capacity, x, y, width, height);
+    public Collector(Resource resourceType, int capacity, String imagePath, int x, int y, int width, int height){
+        super("Collector", capacity, imagePath, x, y, width, height);
         this.resourceType = resourceType;
         this.collectorImg = ResourceLoader.loadImage("factory.png");
     }

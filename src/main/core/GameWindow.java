@@ -44,8 +44,6 @@ public class GameWindow {
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
         this.map = new Map(15, 35); 
-        //this.collec = collec;
-        //this.facto = new Factory(10, 500, 'ressource potentiel', "recette", 5, 5, 30, 30);
         this.inv = new Inventory(10, 10, 120, 30);
         initialize();
     }
