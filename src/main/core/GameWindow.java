@@ -108,15 +108,15 @@ public class GameWindow {
     }
 
     private void handleMouseClick(MouseEvent e) {
-        int clickX = e.getX() / CellPanel.CELL_SIZE; // Convertir les pixels en coordonnées logiques
-        int clickY = e.getY() / CellPanel.CELL_SIZE;
+        int cellX = e.getX() / CellPanel.CELL_SIZE;
+        int cellY = e.getY() / CellPanel.CELL_SIZE;
 
         System.out.println("Clic détecté aux coordonnées (pixels) : " + e.getX() + ", " + e.getY());
-        System.out.println("Clic converti en position cellule : " + clickX + ", " + clickY);
+        System.out.println("Clic converti en position cellule : " + cellX + ", " + cellY);
     
         for (Resource resource : map.getRessources()) {
-            System.out.println("Vérification de la ressource à la position : " + resource.getX() + ", " + resource.getY());
-            if (resource.getX() == clickX && resource.getY() == clickY) {
+            System.out.println("Vérification de la ressource à la position : " + resource.getCellX() + ", " + resource.getCellY());
+            if (resource.getCellX() == cellX && resource.getCellY() == cellY) {
                 System.out.println("Ressource trouvée ! Interaction avec l'avatar.");
                 avatar.interactWithResource(resource, map.getRessources());
                 break;

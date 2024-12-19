@@ -65,8 +65,6 @@ public class Map {
 
         for (Resource ressource : resources) {
             ressource.render(gc);
-            System.out.println("Ressource dessinée aux coordonnées (cellules) : " 
-                           + ressource.getX() + ", " + ressource.getY());
         }
 
         // Dessiner le héros

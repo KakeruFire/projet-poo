@@ -36,27 +36,29 @@ public class Avatar extends Sprite{
         health = Math.max(0, health - amount);
     }
 
-    // Méthode pour déplacer l'avatar
     public void move(Direction direction, Map.Map map) {
-        int newX = getX();
-        int newY = getY();
-
+        int newCellX = getCellX();  // Coordonnée logique actuelle
+        int newCellY = getCellY();
+    
         switch (direction) {
-            case UP -> newY--;
-            case DOWN -> newY++;
-            case LEFT -> newX--;
-            case RIGHT -> newX++;
+            case UP -> newCellY--;
+            case DOWN -> newCellY++;
+            case LEFT -> newCellX--;
+            case RIGHT -> newCellX++;
         }
-
+    
         // Vérifier si la case cible est walkable
-        if (map.canWalk(newX, newY)) {
-            setX(newX);
-            setY(newY);
-            targetX = getX() * CellPanel.CELL_SIZE;
-            targetY = getY() * CellPanel.CELL_SIZE;
+        if (map.canWalk(newCellX, newCellY)) {
+            // Mise à jour des coordonnées logiques
+            setCellX(newCellX);  // Utilise le setter pour mettre à jour la position en cellules
+            setCellY(newCellY);
+    
+            // Mise à jour des coordonnées en pixels pour la position graphique
+            targetX = newCellX * CellPanel.CELL_SIZE;
+            targetY = newCellY * CellPanel.CELL_SIZE;
         }
     }
-
+    
     // Mise à jour pour un déplacement progressif
     public void update() {
         if (pixelX < targetX) pixelX = Math.min(pixelX + SPEED, targetX);
@@ -66,7 +68,9 @@ public class Avatar extends Sprite{
     }
 
     public void interactWithResource(Resource resource, ArrayList<Resource> resources) {
-        if (resource.getX() == this.getX() && resource.getY() == this.getY()) {
+        System.out.println(this.getCellX()+"et" +this.getCellY()+ "et ressource" + resource.getCellX()+ "et" + resource.getCellY()) ;
+        if (resource.getCellX() == this.getCellX() && resource.getCellY() == this.getCellY()) {
+            System.out.println("avatar a la meme pos que ressource"); 
             // Marquer la ressource comme collectée
             resource.collect();
             // Ajouter la ressource à l'inventaire
