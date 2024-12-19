@@ -37,7 +37,8 @@ public class Map {
         } while (!canWalk(x, y) || cellHasMachine(x, y)); // Vérifie que la case est walkable et sans machine
     
         // Créer un collecteur
-        Collector collector = new Collector(resourceType, capacity, x, y);
+        Collector collector = new Collector(resourceType, capacity, 10, 10);
+        collector.setPositionInCells(x, y); // Place dans la cellule
     
         // Ajouter le collecteur à la liste des machines
         machines.add(collector);
@@ -45,14 +46,14 @@ public class Map {
         System.out.println("Collecteur placé sur la case (" + x + ", " + y + ")");
     }
 
-    private boolean cellHasMachine(int x, int y) {
+    private boolean cellHasMachine(int cellX, int cellY) {
         for (Machine machine : machines) {
-            if (machine.getX() == x && machine.getY() == y) {
+            if (machine.getCellX() == cellX && machine.getCellY() == cellY) {
                 return true;
             }
         }
         return false;
-    }  
+    }
     
     public void render(Graphics gc, Avatar hero) {
         for (List<CellPanel> row : grid) {
@@ -75,14 +76,13 @@ public class Map {
         return grid.get(y).get(x).isWalkable();
     }
 
-    public Machine getMachineAt(int mouseX, int mouseY) {
+    public Machine getMachineAt(int cellX, int cellY) {
         for (Machine machine : machines) {
-            if (machine.isClicked(mouseX, mouseY)) {
+            if (machine.getCellX() == cellX && machine.getCellY() == cellY) {
                 return machine;
             }
         }
         return null;
-    }
-    
+    }  
 
 }

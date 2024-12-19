@@ -6,6 +6,7 @@ import Sprite.Machine;
 import Sprite.Resource;
 import Sprite.ResourceType.Wood;
 import ui.Inventory; // Pour afficher l'inventaire
+import Map.CellPanel;
 import Map.Map;
 import ui.Button;
 
@@ -72,14 +73,18 @@ public class GameWindow {
         gamePanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                int mouseX = e.getX();
-                int mouseY = e.getY();
-        
-                Machine clickedMachine = map.getMachineAt(mouseX, mouseY);
+                // Convertir les coordonnées de la souris en cellules
+                int cellX = e.getX() / CellPanel.CELL_SIZE;
+                int cellY = e.getY() / CellPanel.CELL_SIZE;
+
+                // Rechercher une machine à ces coordonnées
+                Machine clickedMachine = map.getMachineAt(cellX, cellY);
                 if (clickedMachine != null) {
+                    System.out.println("Machine détectée : " + clickedMachine.getType());
+                    // Exemple d'action : opérer la machine
                     clickedMachine.operate();
                 } else {
-                    System.out.println("Aucune machine détectée à cet endroit.");
+                    System.out.println("Aucune machine trouvée à (" + cellX + ", " + cellY + ")");
                 }
             }
         });
@@ -104,7 +109,7 @@ public class GameWindow {
             public void mouseClicked(MouseEvent e){
                 invBtn.handleClick(e.getX(), e.getY());
             }
-
+    
             @Override
             public void mouseMoved(MouseEvent e) {
                 // Optionnel : gérer l'état survolé
@@ -112,6 +117,7 @@ public class GameWindow {
                 statePanel.repaint(); // Repeindre pour mettre à jour l'état visuel
             }
         });
+
         frame.add(statePanel, BorderLayout.SOUTH);
 
         frame.setVisible(true);
