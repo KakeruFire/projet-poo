@@ -58,7 +58,7 @@ public class Map {
             do {
                 x = (int)(Math.random() * cols); // Générer un nombre aléatoire pour X
                 y = (int)(Math.random() * rows); // Générer un nombre aléatoire pour Y
-            } while (!grid.get(y).get(x).isWalkable()); // Assure que la case est walkable
+            } while (!grid.get(y).get(x).isWalkable() || isCellInMarket(x, y)); // Assure que la case est walkable
     
             // Créer une ressource aléatoire (Wood ou Fruit)
             Resource ressource = (i % 2 == 0) ? new Wood(x, y) : new Fruit(x, y);
@@ -113,5 +113,12 @@ public class Map {
                (Math.abs(avatarX - (marketX + 1)) <= 1 && Math.abs(avatarY - marketY) <= 1) ||
                (Math.abs(avatarX - marketX) <= 1 && Math.abs(avatarY - (marketY + 1)) <= 1) ||
                (Math.abs(avatarX - (marketX + 1)) <= 1 && Math.abs(avatarY - (marketY + 1)) <= 1);
+    }
+
+    // Vérifie si une cellule se trouve dans le marché
+    private boolean isCellInMarket(int x, int y) {
+        int marketX = market.getCellX();
+        int marketY = market.getCellY();
+        return (x >= marketX && x < marketX + 2) && (y >= marketY && y < marketY + 2);
     }
 }

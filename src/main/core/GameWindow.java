@@ -4,6 +4,7 @@ import Sprite.Avatar;
 import Sprite.Market;
 import Sprite.Resource;
 import ui.Inventory; // Pour afficher l'inventaire
+import ui.MarketPanel;
 import Map.CellPanel;
 import Map.Map;
 
@@ -124,8 +125,8 @@ public class GameWindow {
         // Vérification du marché
         Market market = map.getMarket(); // Assure-toi que la classe `Map` a un getter pour le marché
         if (map.isMarketAdjacent(avatar.getCellX(), avatar.getCellY(), market.getCellX(), market.getCellY())) {
-            market.openMarket(avatar, map);
-        }else {
+            market.openMarket(frame);
+        } else {
             market.closeMarket();
         }
         gamePanel.repaint();
