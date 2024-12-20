@@ -83,6 +83,7 @@ public class GameWindow {
                     System.out.println("Machine détectée : " + clickedMachine.getType());
                     // Exemple d'action : opérer la machine
                     clickedMachine.operate();
+                    //handleClick(cellX, cellY); // Affiche l'inventaire si on clique dessus
                 } else {
                     System.out.println("Aucune machine trouvée à (" + cellX + ", " + cellY + ")");
                 }
@@ -133,6 +134,7 @@ public class GameWindow {
         statePanel.repaint();
     }
 
+    // * Méthodes de handle pour gérer les clics ou les touches du clavier
     private void handleKeyPress(KeyEvent e) {
         switch (e.getKeyCode()) {
             case KeyEvent.VK_UP -> avatar.move(Direction.UP, map);
@@ -143,6 +145,14 @@ public class GameWindow {
 
         gamePanel.repaint();
         statePanel.update();
+    }
+
+    public void handleClick(int mouseX, int mouseY){
+        for (Machine machine : map.getMachines()) {
+            if (machine.isClicked(mouseX, mouseY)) {
+                machine.toggleInvVisibility(); // Bascule l'affichage de l'inventaire
+            }
+        }
     }
 
     public void start() {

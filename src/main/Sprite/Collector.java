@@ -1,14 +1,12 @@
 package Sprite;
 
-import java.awt.Color;
 import java.awt.Graphics;
-import java.awt.image.BufferedImage;
-
 import Map.CellPanel;
-import ui.ResourceLoader;
 
 public class Collector extends Machine {
     private Resource resourceType;
+    private int collectionTime;
+    private int timeLeft;
 
     private static String imagePath = "Buildings/Collector.png" ;
     private static int width = 35 ;
@@ -17,6 +15,8 @@ public class Collector extends Machine {
     public Collector(Resource resourceType, int capacity, int x, int y){
         super("Collector", capacity, imagePath, x, y, width, height);
         this.resourceType = resourceType;
+        this.collectionTime = 1000;
+        this.timeLeft = collectionTime;
     }
 
     @Override

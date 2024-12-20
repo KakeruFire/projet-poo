@@ -1,10 +1,8 @@
 package Sprite;
 
 import java.util.ArrayList;
-import java.awt.image.BufferedImage;
 import java.awt.Graphics;
 
-import ui.ResourceLoader;
 
 public class Factory extends Machine{
     private int productionTime;

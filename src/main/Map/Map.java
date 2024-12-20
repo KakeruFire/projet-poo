@@ -29,6 +29,10 @@ public class Map {
         }
     }
 
+    public ArrayList<Machine> getMachines() {
+        return machines;
+    }
+
     public void spawnCollector(Resource resourceType, int capacity) {
         int x, y;
         do {
@@ -65,6 +69,7 @@ public class Map {
         // Dessiner les machines (collecteurs)
         for (Machine machine : machines) {
             machine.render(gc);
+            machine.renderInv(gc); // Dessin de l'inventaire si visible
         }
     
         // Dessiner le héros
