@@ -12,8 +12,10 @@ import Sprite.ResourceType.Fruit;
 public class Map {
     private List<List<CellPanel>> grid;
     private ArrayList<Resource> resources; // Liste des ressources sur la carte
+    private Market market;
     private int rows;
     private int cols;
+    private boolean walkable ;
 
     public Map(int rows, int cols) {
         this.rows = rows;
@@ -30,10 +32,24 @@ public class Map {
             grid.add(row);
         }
 
+        market = new Market (15, 15) ;
+        market.setPositionInCells(15, 7);
+        market.updateGridForMarket(grid,15, 15) ;
+
+        System.out.println("Market Cell X: " + market.getCellX());
+        System.out.println("Market Cell Y: " + market.getCellY());
+        System.out.println("Market Pixel X: " + market.getX());
+        System.out.println("Market Pixel Y: " + market.getY());
+
          // Ajout des ressources sur la carte
          spawnResources();
     }
 
+    public Market getMarket() {
+        return market; // Retourne l'instance du marché
+    }
+    
+    
     // Méthode pour générer des ressources sur la carte
     private void spawnResources() {
         for (int i = 0; i < 5; i++) { // Crée 5 ressources pour l'exemple
@@ -67,6 +83,11 @@ public class Map {
             ressource.render(gc);
         }
 
+        // Dessiner le marché
+        if (market != null) {
+            market.render(gc);
+        }
+
         // Dessiner le héros
         hero.render(gc);
     }
@@ -85,5 +106,12 @@ public class Map {
     public ArrayList<Resource> getRessources() {
         return resources;
     }
-    
+
+    public boolean isMarketAdjacent(int avatarX, int avatarY, int marketX, int marketY) {
+        // Vérifie si le joueur est adjacent à l'une des 4 cellules du marché
+        return (Math.abs(avatarX - marketX) <= 1 && Math.abs(avatarY - marketY) <= 1) ||
+               (Math.abs(avatarX - (marketX + 1)) <= 1 && Math.abs(avatarY - marketY) <= 1) ||
+               (Math.abs(avatarX - marketX) <= 1 && Math.abs(avatarY - (marketY + 1)) <= 1) ||
+               (Math.abs(avatarX - (marketX + 1)) <= 1 && Math.abs(avatarY - (marketY + 1)) <= 1);
+    }
 }

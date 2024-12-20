@@ -1,6 +1,7 @@
 package core;
 
 import Sprite.Avatar;
+import Sprite.Market;
 import ui.Menu;
 
 import javax.swing.*;

@@ -12,7 +12,7 @@ public class Avatar extends Sprite{
     private int targetX, targetY; // Position cible en pixels
     private static final int SPEED = 5; // Vitesse de déplacement en pixels par frame
 
-    private int health;
+    private int money;
 
     private Inventory inventory; // Inventaire de l'avatar
     private boolean isHarvesting; // Indique si l'avatar est en train de récolter
@@ -21,19 +21,32 @@ public class Avatar extends Sprite{
 
     public Avatar(String imagePath, int x, int y, int width, int height) {
         super(imagePath, x, y, width, height);
-        this.health = 100 ;
+        this.money = 100 ;
         
         this.inventory = new Inventory();
         this.isHarvesting = false;
     }
 
 
-    public int getHealth() {
-        return health;
+    public int getMoney() {
+        return money;
     }
 
-    public void decreaseHealth(int amount) {
-        health = Math.max(0, health - amount);
+    public void addMoney(int amount) {
+        if (amount > 0) {
+            money += amount;
+        } else {
+            System.out.println("Montant invalide.");
+        }
+    }
+
+    // Méthode pour retirer de l'argent
+    public boolean removeMoney(int amount) {
+        if (amount <= money) {
+            this.money -= amount;
+            return true; // Retrait réussi
+        }
+        return false; // Pas assez d'argent
     }
 
     public void move(Direction direction, Map.Map map) {
@@ -68,9 +81,7 @@ public class Avatar extends Sprite{
     }
 
     public void interactWithResource(Resource resource, ArrayList<Resource> resources) {
-        System.out.println(this.getCellX()+"et" +this.getCellY()+ "et ressource" + resource.getCellX()+ "et" + resource.getCellY()) ;
         if (resource.getCellX() == this.getCellX() && resource.getCellY() == this.getCellY()) {
-            System.out.println("avatar a la meme pos que ressource"); 
             // Marquer la ressource comme collectée
             resource.collect();
             // Ajouter la ressource à l'inventaire
@@ -78,7 +89,7 @@ public class Avatar extends Sprite{
             // Retirer la ressource de la liste
             resources.remove(resource);
         }
-    }
+    }  
     
 
     @Override

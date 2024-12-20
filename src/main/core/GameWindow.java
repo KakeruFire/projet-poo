@@ -1,8 +1,8 @@
 package core;
 
 import Sprite.Avatar;
+import Sprite.Market;
 import Sprite.Resource;
-import Sprite.Sprite;
 import ui.Inventory; // Pour afficher l'inventaire
 import Map.CellPanel;
 import Map.Map;
@@ -115,12 +115,18 @@ public class GameWindow {
         System.out.println("Clic converti en position cellule : " + cellX + ", " + cellY);
     
         for (Resource resource : map.getRessources()) {
-            System.out.println("Vérification de la ressource à la position : " + resource.getCellX() + ", " + resource.getCellY());
             if (resource.getCellX() == cellX && resource.getCellY() == cellY) {
-                System.out.println("Ressource trouvée ! Interaction avec l'avatar.");
                 avatar.interactWithResource(resource, map.getRessources());
                 break;
             }
+        }
+
+        // Vérification du marché
+        Market market = map.getMarket(); // Assure-toi que la classe `Map` a un getter pour le marché
+        if (map.isMarketAdjacent(avatar.getCellX(), avatar.getCellY(), market.getCellX(), market.getCellY())) {
+            market.openMarket(avatar, map);
+        }else {
+            market.closeMarket();
         }
         gamePanel.repaint();
     }    

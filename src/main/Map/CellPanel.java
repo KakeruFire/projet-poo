@@ -9,6 +9,7 @@ public class CellPanel {
     private int x;
     private int y;
     private boolean walkable;
+    private boolean isMarket = false;
 
     private static BufferedImage grassImage;  // Déclaration statique pour un chargement unique
     private static BufferedImage roadImage;   // Déclaration statique pour un chargement unique
@@ -29,6 +30,19 @@ public class CellPanel {
 
     public boolean isWalkable() {
         return walkable;
+    }
+
+    public void setWalkable(boolean walk) {
+        this.walkable = walk;
+    }
+
+    public boolean isMarket() {
+        return isMarket;
+    }
+
+    public void setMarket(boolean isMarket) {
+        this.walkable = false ;
+        this.isMarket = isMarket;
     }
 
     public void render(Graphics g) {

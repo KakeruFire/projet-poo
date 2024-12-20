@@ -2,7 +2,6 @@ package core;
 // Classe GameStatePanel : Barre d'état (vie, mana, etc.), info du joueur ...
 import Sprite.*;
 import ui.Inventory;
-import ui.ResourceLoader;
 import ui.Button;
 
 import javax.swing.*;
@@ -47,7 +46,7 @@ public class GameStatePanel extends JPanel {
 
         // Affichage des informations de l'avatar
         gc.setColor(Color.WHITE);
-        gc.drawString("Health: " + avatar.getHealth(), 20, 25);
+        gc.drawString("Money: " + avatar.getMoney(), 20, 25);
 
         // Rendu du bouton "Inventaire"
         invBtn.render(gc);

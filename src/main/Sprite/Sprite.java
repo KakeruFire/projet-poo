@@ -30,12 +30,10 @@ public class Sprite {
      * @param height entier représentant la hauteur du Sprite.
      */
     public Sprite(int x, int y, int width, int height) {
-        //this.x = x * CellPanel.CELL_SIZE;
-        //this.y = y * CellPanel.CELL_SIZE;
+        this.x = x;
+        this.y = y;
         this.width = width;
         this.height = height;
-
-        setPositionInCells(x, y);
     }
 
     /** Constructeur avec image de Sprite.
