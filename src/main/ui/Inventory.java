@@ -14,6 +14,7 @@ public class Inventory {
     private boolean isVisible; // Indique si l'inventaire est actuellement affiché
     private Button invBtn; // Bouton pour ouvrir/fermer l'inventaire
     private int x, y, width, height; // Dimensions et position de l'inventaire
+    private int capacity;
 
     /**
      * Constructeur de la classe Inventory.
@@ -27,6 +28,7 @@ public class Inventory {
         // Initialise la liste des ressources
         resources = new ArrayList<>();
         isVisible = false;
+        capacity = 12;
 
         // Initialise les dimensions et la position de l'inventaire
         x = 100; // Position X de l'inventaire
@@ -77,6 +79,25 @@ public class Inventory {
         if (invBtn.isClicked(mouseX, mouseY)) {
             isVisible = !isVisible; // Bascule l'état d'affichage
         }
+    }
+
+    /**
+     * Méthode qui renvoie si l'inventaire est rempli ou non.
+     * 
+     * @return true si la taille de resources est supérieur ou égal à capacity, sinon false.
+     */
+    public boolean isFull(){
+        return resources.size() >= capacity;
+    }
+
+    /**
+     * Met à jour l'état de survol du bouton en fonction de la position de la souris.
+     *
+     * @param mouseX Position X de la souris.
+     * @param mouseY Position Y de la souris.
+     */
+    public void updateHoverState(int mouseX, int mouseY) {
+        invBtn.setHovered(invBtn.isClicked(mouseX, mouseY));
     }
 
     /**
@@ -138,15 +159,5 @@ public class Inventory {
                 gc.drawString("Rareté: " + resource.getRarity(), currentX, currentY + resourceSize + 30);
             }
         }
-    }
-
-    /**
-     * Met à jour l'état de survol du bouton en fonction de la position de la souris.
-     *
-     * @param mouseX Position X de la souris.
-     * @param mouseY Position Y de la souris.
-     */
-    public void updateHoverState(int mouseX, int mouseY) {
-        invBtn.setHovered(invBtn.isClicked(mouseX, mouseY));
     }
 }

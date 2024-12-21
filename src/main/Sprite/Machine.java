@@ -19,6 +19,7 @@ public abstract class Machine extends Sprite {
         this.isInvVisible = false;
     }
 
+    // * Getter
     public String getType() {
         return type;
     }
@@ -29,6 +30,10 @@ public abstract class Machine extends Sprite {
 
     public boolean isFull(){
         return inv.size() >= capacity;
+    }
+
+    public boolean isEmpty(){
+        return inv.isEmpty(); // On appelle la méthode isEmpty() de ArrayList
     }
 
     public ArrayList<Resource> getInv() {
@@ -57,6 +62,8 @@ public abstract class Machine extends Sprite {
     public boolean isClicked(int mouseX, int mouseY){
         return mouseX >= getX() && mouseX <= getX() + getWidth() && mouseY >= getY() && mouseY <= getY() + getHeight();
     }
+
+    public abstract void update();
     
     public void renderInv(Graphics gc){
         if (isInvVisible) {
@@ -83,7 +90,7 @@ public abstract class Machine extends Sprite {
                 resourceY += 20;
             }
 
-            if (inv.isEmpty()) {
+            if (isEmpty()) {
                 gc.drawString("Inventaire vide", invX + 10, invY + 20);
             }
         }

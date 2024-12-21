@@ -1,6 +1,10 @@
 package Sprite;
 
 import java.util.ArrayList;
+
+import Map.CellPanel;
+import ui.Inventory;
+
 import java.awt.Graphics;
 
 
@@ -23,10 +27,13 @@ public class Factory extends Machine{
         this.requiredResources = requiredResources;
     }
 
+    public Resource getFinalProduct() {
+        return finalProduct;
+    }
+
     @Override
     public void operate(){
         if (timeLeft > 0){
-            timeLeft--;
             System.out.println("Produc en cours");
             return;
         }
@@ -42,8 +49,14 @@ public class Factory extends Machine{
 
     private boolean produce(){
         for (Resource r : requiredResources) {
-            if(!getInv().contains(r)){
-                return false;
+            int count = 0;
+            for (Resource invResource : getInv()) {
+                if(invResource.getName().equals(r.getName())){
+                    count++;
+                }
+            }
+            if(count == 0){
+                return false; //Ressource manquante
             }
         }
         return true;
@@ -51,12 +64,49 @@ public class Factory extends Machine{
 
     private void consume(){
         for (Resource r : requiredResources) {
-            getInv().remove(r);
+            for (int j = 0; j < getInv().size(); j++) {
+                if(getInv().get(j).getName().equals(r.getName())){
+                    getInv().remove(j);
+                    break; // Une seule ressource est consommé
+                }
+            }
         }
     }
 
     @Override
     public void render(Graphics gc){
         super.render(gc) ;
+    }
+
+    public boolean isClicked(int mouseX, int mouseY) {
+        int screenX = getX() * CellPanel.CELL_SIZE;
+        int screenY = getY() * CellPanel.CELL_SIZE;
+        return mouseX >= screenX && mouseX <= screenX + getWidth() && mouseY >= screenY && mouseY <= screenY + getHeight();
+    }
+
+    @Override
+    public void update(){
+        if(timeLeft > 0){
+            timeLeft--;
+        }
+    }
+
+    public void transferAllTo(Inventory targetInventory, Resource resourceType) {
+        while (!isEmpty() && !targetInventory.isFull()) {
+            if (removeResource(resourceType)) {
+                targetInventory.addResource(resourceType);
+            }
+        }
+    }
+
+    public boolean removeResource(Resource r) {
+        for (int i = 0; i < getInv().size(); i++) {
+            if (getInv().get(i).getName().equals(r.getName())) {
+                getInv().remove(i);
+                System.out.println("Ressource retirée : " + r.getName());
+                return true;
+            }
+        }
+        return false;
     }
 }

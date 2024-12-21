@@ -2,6 +2,7 @@ package core;
 
 import Sprite.Avatar;
 import Sprite.Collector;
+import Sprite.Factory;
 import Sprite.Machine;
 import Sprite.Resource;
 import Sprite.ResourceType.Wood;
@@ -23,7 +24,7 @@ public class GameWindow {
     private GameStatePanel statePanel;
     private Avatar avatar;
     private Map map;
-    private Inventory inv;
+    private static Inventory inv;
     private static Button invBtn;
 
     private static final int widthScreen = 1920 ;
@@ -82,8 +83,11 @@ public class GameWindow {
                 if (clickedMachine != null) {
                     System.out.println("Machine détectée : " + clickedMachine.getType());
                     // Exemple d'action : opérer la machine
-                    clickedMachine.operate();
-                    //handleClick(cellX, cellY); // Affiche l'inventaire si on clique dessus
+                    if (clickedMachine instanceof Collector collector){
+                        collector.transferAllTo(inv, collector.getResourceType());
+                    }else if (clickedMachine instanceof Factory factory){
+                        factory.transferAllTo(inv, factory.getFinalProduct());
+                    }
                 } else {
                     System.out.println("Aucune machine trouvée à (" + cellX + ", " + cellY + ")");
                 }
@@ -147,14 +151,6 @@ public class GameWindow {
         statePanel.update();
     }
 
-    public void handleClick(int mouseX, int mouseY){
-        for (Machine machine : map.getMachines()) {
-            if (machine.isClicked(mouseX, mouseY)) {
-                machine.toggleInvVisibility(); // Bascule l'affichage de l'inventaire
-            }
-        }
-    }
-
     public void start() {
         Timer timer = new Timer(16, e -> updateGame()); // 60 FPS
         timer.start();
@@ -162,6 +158,9 @@ public class GameWindow {
     
     private void updateGame() {
         avatar.update(); // Mettre à jour la position de l'avatar
+        for (Machine machine : map.getMachines()) {
+            machine.update(); // Appeler la méthode update des machines (collecteurs)
+        }
         gamePanel.repaint(); // Redessiner la carte et l'avatar
     }
 
@@ -178,7 +177,16 @@ public class GameWindow {
         return heightScreen;
     }
 
+    // * Getter des autres champs
     public static Button getInvBtn() {
         return invBtn;
+    }
+
+    public Avatar getAvatar() {
+        return avatar;
+    }
+
+    public static Inventory getInv() {
+        return inv;
     }
 }

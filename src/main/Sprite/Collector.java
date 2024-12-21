@@ -2,6 +2,7 @@ package Sprite;
 
 import java.awt.Graphics;
 import Map.CellPanel;
+import ui.Inventory;
 
 public class Collector extends Machine {
     private Resource resourceType;
@@ -16,14 +17,17 @@ public class Collector extends Machine {
         super("Collector", capacity, imagePath, x, y, width, height);
         this.resourceType = resourceType;
         this.collectionTime = 1000;
-        this.timeLeft = collectionTime;
+        this.timeLeft = 0;
+    }
+
+    public Resource getResourceType() {
+        return resourceType;
     }
 
     @Override
     public void operate(){
         if (!isFull()){
-            addResource(resourceType);
-            System.out.println("Récolte + 1 " + resourceType.getName());
+            System.out.println("Test");
         } else {
             System.out.println("Inventaire plein pour cette Récolteuse.");
         }
@@ -38,5 +42,36 @@ public class Collector extends Machine {
         int screenX = getX() * CellPanel.CELL_SIZE;
         int screenY = getY() * CellPanel.CELL_SIZE;
         return mouseX >= screenX && mouseX <= screenX + getWidth() && mouseY >= screenY && mouseY <= screenY + getHeight();
+    }
+
+    public void transferAllTo(Inventory targetInventory, Resource resourceType) {
+        while (!isEmpty() && !targetInventory.isFull()) {
+            if (removeResource(resourceType)) {
+                targetInventory.addResource(resourceType);
+                System.out.println("Ressources transférées au héros (depuis la Récolteuse)");
+            }
+        }
+    }
+
+    public boolean removeResource(Resource r){
+        for (int i = 0; i < getInv().size(); i++) {
+            if (getInv().get(i).getName().equals(r.getName())){
+                getInv().remove(i);
+                System.out.println("Ressource retirée : " + resourceType.getName());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void update(){
+        if (!isFull()){
+            timeLeft++;
+            if(timeLeft >= collectionTime){
+                addResource(resourceType);
+                timeLeft = 0;
+            }
+        }
     }
 }
