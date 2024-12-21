@@ -45,8 +45,8 @@ public class GameWindow {
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
         this.map = new Map(15, 35); 
-        this.inv = new Inventory(10, 10, 120, 30);
-        Resource woodResource = new Wood(0, 0,35,35); // Exemple d'initialisation de ressource
+        inv = new Inventory(10, 10, 120, 30);
+        Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
         map.spawnCollector(woodResource, 10); // Ajoute un collecteur sur la carte
         initialize();
     }

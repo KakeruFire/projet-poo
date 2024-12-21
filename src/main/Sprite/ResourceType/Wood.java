@@ -8,8 +8,10 @@ import Sprite.Resource;
 public class Wood extends Resource {
 
     private static String imagePath = "Resources/Wood.png" ;
+    private static int width = 35 ;
+    private static int height = 35 ;
 
-    public Wood(int x, int y, int width, int height) {
+    public Wood(int x, int y) {
         super("Wood", 1, 2000, x, y, width, height, imagePath);
     }
 
@@ -25,5 +27,10 @@ public class Wood extends Resource {
             gc.setColor(Color.RED); // Dessine une indication si indisponible
             gc.drawString("Indisponible", getX(), getY() - 10);
         }
+    }
+
+    @Override
+    public void collect() {
+        System.out.println("Wood collected!");
     }
 }
