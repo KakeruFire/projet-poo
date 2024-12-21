@@ -6,17 +6,21 @@ import Sprite.Factory;
 import Sprite.Machine;
 import Sprite.Resource;
 import Sprite.ResourceType.Wood;
+import Sprite.Sprite;
 import ui.Inventory; // Pour afficher l'inventaire
 import Map.CellPanel;
 import Map.Map;
 import ui.Button;
 
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+
 
 public class GameWindow {
     private JFrame frame;
@@ -24,8 +28,8 @@ public class GameWindow {
     private GameStatePanel statePanel;
     private Avatar avatar;
     private Map map;
-    private static Inventory inv;
     private static Button invBtn;
+    private Inventory inv;
 
     private static final int widthScreen = 1920 ;
     private static final int heightScreen = 830 ;
@@ -44,8 +48,9 @@ public class GameWindow {
 
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
-        this.map = new Map(15, 35); 
-        inv = new Inventory(10, 10, 120, 30);
+        this.map = new Map(15, 31); 
+
+        inv = avatar.getInventory() ; 
         Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
         map.spawnCollector(woodResource, 10); // Ajoute un collecteur sur la carte
         initialize();
@@ -96,6 +101,13 @@ public class GameWindow {
 
         // Panel d'état du jeu (barres de vie, mana, etc.)
         statePanel = new GameStatePanel(avatar);
+
+        gamePanel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                handleMouseClick(e);
+            }
+        });        
 
         // Gestion des entrées clavier
         frame.addKeyListener(new KeyAdapter() {
@@ -151,6 +163,24 @@ public class GameWindow {
         statePanel.update();
     }
 
+    private void handleMouseClick(MouseEvent e) {
+        int clickX = e.getX() / CellPanel.CELL_SIZE; // Convertir les pixels en coordonnées logiques
+        int clickY = e.getY() / CellPanel.CELL_SIZE;
+
+        System.out.println("Clic détecté aux coordonnées (pixels) : " + e.getX() + ", " + e.getY());
+        System.out.println("Clic converti en position cellule : " + clickX + ", " + clickY);
+    
+        for (Resource resource : map.getRessources()) {
+            System.out.println("Vérification de la ressource à la position : " + resource.getX() + ", " + resource.getY());
+            if (resource.getX() == clickX && resource.getY() == clickY) {
+                System.out.println("Ressource trouvée ! Interaction avec l'avatar.");
+                avatar.interactWithResource(resource, map.getRessources());
+                break;
+            }
+        }
+        gamePanel.repaint();
+    }    
+
     public void start() {
         Timer timer = new Timer(16, e -> updateGame()); // 60 FPS
         timer.start();
@@ -186,7 +216,7 @@ public class GameWindow {
         return avatar;
     }
 
-    public static Inventory getInv() {
+    public Inventory getInv() {
         return inv;
     }
 }

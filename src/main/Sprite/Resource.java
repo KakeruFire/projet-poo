@@ -1,6 +1,7 @@
 package Sprite;
 
 import java.awt.Graphics;
+import Map.CellPanel ;
 
 public abstract class Resource extends Sprite {
     private String name;           // Nom de la ressource (ex: "Wood", "Stone")
@@ -13,7 +14,7 @@ public abstract class Resource extends Sprite {
 
     // Constructeur
     public Resource(String name, int rarity, int harvestTime, int x, int y, int width, int height, String imagePath) {
-        super(imagePath, x, y, width, height);
+        super(imagePath, x * CellPanel.CELL_SIZE, y * CellPanel.CELL_SIZE, width, height);
         this.name = name;
         this.rarity = rarity;
         this.harvestTime = harvestTime;

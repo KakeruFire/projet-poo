@@ -2,6 +2,7 @@ package ui;
 
 import ui.Button;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import Sprite.Resource;
 
@@ -19,27 +20,22 @@ public class Inventory {
     /**
      * Constructeur de la classe Inventory.
      *
-     * @param buttonX Position X du bouton pour ouvrir l'inventaire.
-     * @param buttonY Position Y du bouton pour ouvrir l'inventaire.
-     * @param buttonWidth Largeur du bouton.
-     * @param buttonHeight Hauteur du bouton.
      */
-    public Inventory(int buttonX, int buttonY, int buttonWidth, int buttonHeight) {
-        // Initialise la liste des ressources
+    public Inventory() {
+        BufferedImage inventoryImage = ResourceLoader.loadImage("buttons/inventory.png");
         resources = new ArrayList<>();
         isVisible = false;
-        capacity = 12;
-
-        // Initialise les dimensions et la position de l'inventaire
-        x = 100; // Position X de l'inventaire
-        y = 100; // Position Y de l'inventaire // * Qui commence au coin en haut à gauche
+    
+        // Initialisation des dimensions et de la position
         width = 800; // Largeur de l'inventaire
         height = 400; // Hauteur de l'inventaire
-
-        // Initialise le bouton pour ouvrir/fermer l'inventaire
-        invBtn = new Button(buttonX, buttonY, buttonWidth, buttonHeight, "Inventaire");
+        x = (1500 - width) / 2; // Centrage horizontal
+        y = (730 - height) / 2; // Centrage vertical
+    
+        // Initialisation du bouton dans Inventory
+        invBtn = new Button(inventoryImage, 1450, -12, 65, 70, "");
     }
-
+    
     /**
      * Méthode qui renvoie la valeur bouléenne de l'affichage de l'inventaire.
      * 
@@ -106,8 +102,6 @@ public class Inventory {
      * @param gc Le contexte graphique utilisé pour dessiner.
      */
     public void render(Graphics gc) {
-        // Dessiner le bouton
-        invBtn.render(gc);
 
         // Si l'inventaire est visible, dessiner l'arrière-plan et les ressources
         if (isVisible) {

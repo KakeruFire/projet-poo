@@ -21,16 +21,16 @@ public class Wood extends Resource {
     }
 
     @Override
+    public void collect() {
+        System.out.println("Wood collected!");
+    }
+
+    @Override
     public void render(Graphics gc) {
         super.render(gc); // Appelle le rendu du sprite
         if (!isAvailable()) {
             gc.setColor(Color.RED); // Dessine une indication si indisponible
             gc.drawString("Indisponible", getX(), getY() - 10);
         }
-    }
-
-    @Override
-    public void collect() {
-        System.out.println("Wood collected!");
     }
 }

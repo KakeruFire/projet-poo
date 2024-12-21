@@ -36,9 +36,6 @@ public class GameManager {
     private static void startGame() {
         // Initialise un héros et lance une nouvelle fenêtre de jeu
         Avatar hero = new Avatar("mario.png", 0, 0, 100, 20);
-        //Resource wood = new Wood(1, 1, 40, 40, "apple_tree.png");
-        //Collector collector = new Collector(wood, 20, 1, 1, 40, 40);
-        //Avatar hero = new Avatar(0, 0) ;
         GameWindow gameWindow = new GameWindow(hero);
         gameWindow.start();
     }

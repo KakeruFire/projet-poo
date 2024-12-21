@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import Sprite.* ;
-import Sprite.ResourceType.Fruit;
 import Sprite.ResourceType.Wood;
+import Sprite.ResourceType.Fruit;
 
 public class Map { 
     private List<List<CellPanel>> grid;
@@ -101,6 +101,13 @@ public class Map {
             machine.renderInv(gc); // Dessin de l'inventaire si visible
         }
     
+
+        for (Resource ressource : resources) {
+            ressource.render(gc);
+            System.out.println("Ressource dessinée aux coordonnées (cellules) : " 
+                           + ressource.getX() + ", " + ressource.getY());
+        }
+
         // Dessiner le héros
         hero.render(gc);
     }
@@ -118,4 +125,20 @@ public class Map {
         }
         return null;
     }
+
+    public Resource getResourceAt(int x, int y) {
+        for (Resource resource : resources) {
+            if (resource.getX() == x && resource.getY() == y) {
+                return resource; // Retourne la ressource trouvée
+            }
+        }
+        return null; // Aucun résultat
+    }
+    
+
+    // Getter pour les ressources (utile pour la gestion des récoltes)
+    public ArrayList<Resource> getRessources() {
+        return resources;
+    }
+    
 }
