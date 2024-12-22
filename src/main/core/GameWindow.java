@@ -4,7 +4,6 @@ import Sprite.Avatar;
 import Sprite.Market;
 import Sprite.Resource;
 import ui.Inventory; // Pour afficher l'inventaire
-import ui.MarketPanel;
 import Map.CellPanel;
 import Map.Map;
 
@@ -37,13 +36,13 @@ public class GameWindow {
         return widthScreen ;
     }
 
-    public int heightScreen () {
+    public int getHeightScreen () {
         return heightScreen ;
     }
 
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
-        this.map = new Map(15, 31); 
+        this.map = new Map(15, 31, this, avatar); 
 
         this.inv = avatar.getInventory() ; 
         initialize();
@@ -109,6 +108,8 @@ public class GameWindow {
     }
 
     private void handleMouseClick(MouseEvent e) {
+        int mouseX = e.getX();
+        int mouseY = e.getY();
         int cellX = e.getX() / CellPanel.CELL_SIZE;
         int cellY = e.getY() / CellPanel.CELL_SIZE;
 
@@ -123,12 +124,17 @@ public class GameWindow {
         }
 
         // Vérification du marché
-        Market market = map.getMarket(); // Assure-toi que la classe `Map` a un getter pour le marché
+        Market market = map.getMarket();
         if (map.isMarketAdjacent(avatar.getCellX(), avatar.getCellY(), market.getCellX(), market.getCellY())) {
-            market.openMarket(frame);
+            market.openMarket();
+            if (market.isMarketOpen()) {
+                market.getMarketUi().handleMouseClick(mouseX, mouseY);
+            }
         } else {
             market.closeMarket();
         }
+
+        
         gamePanel.repaint();
     }    
 

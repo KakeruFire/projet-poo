@@ -11,6 +11,7 @@ import Sprite.Resource;
  * ainsi que le bouton pour ouvrir/fermer l'inventaire.
  */
 public class Inventory {
+    private Resource selectedResource; // Ressource actuellement sélectionnée
     private ArrayList<Resource> resources; // Liste des ressources dans l'inventaire
     private boolean isVisible; // Indique si l'inventaire est actuellement affiché
     private Button invBtn; // Bouton pour ouvrir/fermer l'inventaire
@@ -46,6 +47,10 @@ public class Inventory {
 
     public Button getInvBtn() {
         return invBtn;
+    }
+
+    public  ArrayList<Resource> getRessources(){
+        return resources ;
     }
 
     /**
@@ -152,7 +157,7 @@ public class Inventory {
             }
     
             // Zone d'informations sur la ressource sélectionnée
-            /*if (selectedResource != null) {
+            if (selectedResource != null) {
                 int infoBoxX = x + width + padding;
                 int infoBoxY = y + padding;
                 int infoBoxWidth = 200;
@@ -170,23 +175,8 @@ public class Inventory {
     
                 // Afficher la rareté
                 gc.drawString("Rareté: " + selectedResource.getRarity(), infoBoxX + 10, infoBoxY + 40);
-    
-                // Afficher la quantité (si applicable)
-                if (selectedResource.getQuantity() > 0) {
-                    gc.drawString("Quantité: " + selectedResource.getQuantity(), infoBoxX + 10, infoBoxY + 60);
-                }
-            }*/
+            }
         }
-    }    
-    
+    }  
 
-    /**
-     * Met à jour l'état de survol du bouton en fonction de la position de la souris.
-     *
-     * @param mouseX Position X de la souris.
-     * @param mouseY Position Y de la souris.
-     */
-    public void updateHoverState(int mouseX, int mouseY) {
-        invBtn.setHovered(invBtn.isClicked(mouseX, mouseY));
-    }
 }

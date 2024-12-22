@@ -7,6 +7,7 @@ import java.util.List;
 
 import Sprite.* ;
 import Sprite.ResourceType.Wood;
+import core.GameWindow;
 import Sprite.ResourceType.Fruit;
 
 public class Map {
@@ -16,12 +17,17 @@ public class Map {
     private int rows;
     private int cols;
     private boolean walkable ;
+    private Avatar avatar ;
 
-    public Map(int rows, int cols) {
+    private GameWindow gameWindow ; 
+
+    public Map(int rows, int cols, GameWindow gameWindow, Avatar avatar) {
+        this.avatar = avatar ;
         this.rows = rows;
         this.cols = cols;
         this.grid = new ArrayList<>();
         this.resources = new ArrayList<>();
+        this.gameWindow = gameWindow ;
 
         for (int i = 0; i < rows; i++) {
             List<CellPanel> row = new ArrayList<>();
@@ -32,7 +38,7 @@ public class Map {
             grid.add(row);
         }
 
-        market = new Market (15, 15) ;
+        market = new Market (15, 15,gameWindow.getWidthScreen(), gameWindow.getHeightScreen(), avatar) ;
         market.setPositionInCells(15, 7);
         market.updateGridForMarket(grid,15, 15) ;
 

@@ -4,99 +4,111 @@ import java.awt.*;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.swing.JDialog;
 import javax.swing.JFrame;
 
 import Map.CellPanel;
-import Map.Map;
-import ui.MarketPanel;
+import ui.Inventory;
+import ui.MarketUi;
 
-public class Market extends Sprite{
+public class Market extends Sprite {
     private int money; // Somme d'argent du joueur
     private boolean isOpen; // Indique si le marché est ouvert
-    private HashMap<String, Integer> inventory; // Inventaire du joueur (nom de la ressource et quantité)
+    private Inventory inventory; // Inventaire du joueur (nom de la ressource et quantité)
     private HashMap<String, Integer> prices; // Prix des ressources, basé sur la rareté ou la complexité
 
-    private static String imagePath = "Buildings/Market.png" ;
+    private Avatar avatar ;
+    private MarketUi marketUi;
+
+    private static String imagePath = "Buildings/Market.png";
     private static int width = CellPanel.CELL_SIZE * 2;
     private static int height = CellPanel.CELL_SIZE * 2;
 
-    private MarketPanel marketPanel;  // Référence à la classe MarketUi
+    private int widthScreen ;
+    private int heightScreen ;
 
-    public Market(int x, int y) {
-        super(imagePath, x, y, width, height) ;
-        // Initialisation de l'objet marché à partir des coordonnées
-        
-        this.money = 1000; // Exemple d'argent initial
+    public int getWidthScreen (){
+        return widthScreen; 
+    }
+
+    public int getHeightScreen (){
+        return heightScreen; 
+    }
+
+    public Avatar getAvatar () {
+        return avatar ;
+    }
+
+   public MarketUi getMarketUi(){
+    return marketUi ;
+   }
+
+    public Market(int x, int y, int widthScreen ,int heightScreen, Avatar avatar) {
+        super(imagePath, x, y, width, height);
+        this.avatar = avatar ;
         this.isOpen = false;
-        this.inventory = new HashMap<>();
         this.prices = new HashMap<>();
-        
+        this.inventory = avatar.getInventory() ;
+
+        this.widthScreen = widthScreen ;
+        this.heightScreen = heightScreen ;
+
+        marketUi = new MarketUi(800, 500,inventory,avatar, this);
+
         // Exemple de prix de ressources
         prices.put("Wood", 50);
         prices.put("Stone", 75);
         prices.put("Iron", 100);
         prices.put("Machine", 500); // Exemple de machine à acheter
 
-        marketPanel = new MarketPanel(this.money) ;
     }
 
-    // Méthode pour vendre une ressource
-    public void sellResource(String resourceName, int quantity, Avatar avatar) {
+    /*public void sellResource(String resourceName, int quantity, Avatar avatar) {
         if (inventory.containsKey(resourceName) && inventory.get(resourceName) >= quantity) {
             int totalPrice = prices.get(resourceName) * quantity;
             money += totalPrice; // Ajouter l'argent de la vente
-            inventory.put(resourceName, inventory.get(resourceName) - quantity); // Réduire la quantité dans l'inventaire
-            avatar.addMoney(totalPrice); // Ajouter l'argent à l'avatar (si cette méthode existe)
-            //marketPanel.updateDisplay(); // Mettre à jour l'interface
+            inventory.put(resourceName, inventory.get(resourceName) - quantity); // Réduire la quantité
+            avatar.addMoney(totalPrice); // Ajouter l'argent à l'avatar
         }
-    }
+    }*/
 
-    // Méthode pour acheter une ressource ou machine
-    public void buyResource(String resourceName, int quantity, Avatar avatar) {
+    /*public void buyResource(String resourceName, int quantity, Avatar avatar) {
         int totalCost = prices.get(resourceName) * quantity;
         if (money >= totalCost) {
             money -= totalCost; // Retirer l'argent du marché
-            inventory.put(resourceName, inventory.getOrDefault(resourceName, 0) + quantity); // Ajouter à l'inventaire du marché
-            avatar.removeMoney(totalCost); 
-            //marketPanel.updateDisplay() ;
+            inventory.put(resourceName, inventory.getOrDefault(resourceName, 0) + quantity); // Ajouter au marché
+            avatar.removeMoney(totalCost);
+        }
+    }*/
+
+    @Override
+    public void render(Graphics gc) {
+        super.render(gc); // Dessiner l'image de base du marché
+        if (isOpen) {
+            marketUi.paintComponent(gc);
         }
     }
 
-    @Override
-    // Méthode pour afficher le marché
-    public void render(Graphics gc) {
-        super.render(gc);
+    public void toggleMarket() {
+        isOpen = !isOpen; // Basculer l'état du marché (ouvert/fermé)
     }
 
     public boolean isMarketOpen() {
         return isOpen;
     }
 
+    public void closeMarket (){
+        isOpen = false;
+    }
+
+    public void openMarket(){
+        isOpen = true;
+    }
+
     public int getMoney() {
         return money;
     }
 
-    // Méthode pour ouvrir le marché
-    public void openMarket(JFrame parentFrame) {
-        if (!isOpen) {
-            isOpen = true;
-            JDialog marketDialog = new JDialog(parentFrame, "Marché", true);
-            marketDialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-            marketDialog.setSize(600, 400);
-            marketDialog.add(marketPanel); // Ajouter le MarketPanel
-            marketDialog.setVisible(true);
-            isOpen = false; // Fermer le marché lorsque la fenêtre est fermée
-        }
-    }
-
-    
-    // Méthode pour fermer le marché
-    public void closeMarket() {
-        isOpen = false;
-    }
-
-    public HashMap<String, Integer> getInventory() {
+    public Inventory getInventory() {
         return inventory;
     }
 
@@ -104,7 +116,7 @@ public class Market extends Sprite{
         return prices;
     }
 
-    public void updateGridForMarket(List<List<CellPanel>> grid,int startCellX, int startCellY) {
+    public void updateGridForMarket(List<List<CellPanel>> grid, int startCellX, int startCellY) {
         int size = 2; // Taille du marché : 2x2 cellules
         for (int row = startCellY; row < startCellY + size; row++) {
             for (int col = startCellX; col < startCellX + size; col++) {
