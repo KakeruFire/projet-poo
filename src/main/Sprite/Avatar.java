@@ -72,14 +72,12 @@ public class Avatar extends Sprite{
     }
 
     public void interactWithResource(Resource resource, ArrayList<Resource> resources) {
-        if (resource.getX() == this.getX() && resource.getY() == this.getY()) {
-            // Marquer la ressource comme collectée
-            resource.collect();
-            // Ajouter la ressource à l'inventaire
-            inventory.addResource(resource);
-            // Retirer la ressource de la liste
-            resources.remove(resource);
-        }
+        // Marquer la ressource comme collectée
+        resource.collect();
+        // Ajouter la ressource à l'inventaire
+        inventory.addResource(resource);
+        // Retirer la ressource de la liste
+        resources.remove(resource);
     }
     
 

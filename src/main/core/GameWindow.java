@@ -164,31 +164,38 @@ public class GameWindow {
         }
     
         private void handleMouseClick(MouseEvent e) {
-            int clickX = e.getX() / CellPanel.CELL_SIZE; // Convertir les pixels en coordonnées logiques
-            int clickY = e.getY() / CellPanel.CELL_SIZE;
-    
-            System.out.println("Clic détecté aux coordonnées (pixels) : " + e.getX() + ", " + e.getY());
-            System.out.println("Clic converti en position cellule : " + clickX + ", " + clickY);
+            int cellX = e.getX() / CellPanel.CELL_SIZE; // Convertir en coordonnées logiques
+            int cellY = e.getY() / CellPanel.CELL_SIZE;
         
+            // Vérifier si une ressource a été cliquée
             for (Resource resource : map.getRessources()) {
-                if (resource.getX() == clickX && resource.getY() == clickY) {
-                    System.out.println("Ressource trouvée ! Interaction avec l'avatar.");
+                if (resource.getCellX() == cellX && resource.getCellY() == cellY) {
                     avatar.interactWithResource(resource, map.getRessources());
                     break;
                 }
-                for (Machine machine : map.getMachines()) {
-                    if (machine.getX() == clickX && machine.getY() == clickY) {
-                        if (machine instanceof Collector collector){
-                            collector.transferAllTo(inv, resource);
-                        } else if (machine instanceof Factory factory){
-                            factory.transferAllTo(inv, resource);
-                        }
-                        break;
+            }
+        
+            // Vérifier si une machine a été cliquée
+            for (Machine machine : map.getMachines()) {
+                if (machine.getX() == cellX && machine.getY() == cellY && avatar.isAdjacentTo(cellX, cellY)) {
+                    System.out.println("Machine trouvée : " + machine.getClass().getSimpleName());
+                    if (machine instanceof Collector collector) {
+                        System.out.println("Action sur un Collector.");
+                        collector.operate(); // Opérer la récolte
+                        collector.transferAllTo(inv, collector.getResourceType()); // Transfert au joueur
+                    } else if (machine instanceof Factory factory) {
+                        System.out.println("Action sur une Factory.");
+                        factory.operate(); // Démarrer la production
+                        factory.transferAllTo(inv, factory.getFinalProduct()); // Transfert des produits au joueur
                     }
+                    gamePanel.repaint();
+                    return; // Sortir après traitement
                 }
             }
-            gamePanel.repaint();
-        }    
+        
+            // Aucune ressource ni machine n'a été trouvée
+            System.out.println("Aucun élément interactif trouvé à (" + cellX + ", " + cellY + ").");
+        }   
     
         public void start() {
             Timer timer = new Timer(16, e -> updateGame()); // 60 FPS

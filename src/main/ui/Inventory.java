@@ -80,7 +80,7 @@ public class Inventory {
     /**
      * Méthode qui renvoie si l'inventaire est rempli ou non.
      * 
-     * @return true si la taille de resources est supérieur ou égal à capacity, sinon false.
+     * @return true si la taille de 'resources' est supérieure ou égale à capacity, sinon false.
      */
     public boolean isFull(){
         return resources.size() >= capacity;
@@ -142,7 +142,8 @@ public class Inventory {
 
                 // Afficher l'image de la ressource
                 Resource resource = resources.get(i);
-                gc.drawImage(resource.getImage(), currentX, currentY, resourceSize, resourceSize, null);
+                resource.render(gc);
+                //gc.drawImage(resource.getImage(), currentX, currentY, resourceSize, resourceSize, null);
 
                 // Afficher le nom de la ressource
                 gc.setColor(Color.WHITE);

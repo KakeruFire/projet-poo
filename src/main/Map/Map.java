@@ -75,12 +75,16 @@ public class Map {
         // Créer un collecteur
         Collector collector = new Collector(resourceType, capacity, 10, 10);
         collector.setPositionInCells(x, y); // Place dans la cellule
-        Collector truc = new Collector(resourceType, capacity, 10, 10);
-        collector.setPositionInCells(5, 4);
     
         // Ajouter le collecteur à la liste des machines
         machines.add(collector);
-        machines.add(truc);
+
+        // Placer un deuxième collecteur à une position fixe pour le test
+        if (!cellHasMachine(5, 4)) {
+            Collector fixedCollector = new Collector(resourceType, capacity, 5, 4);
+            fixedCollector.setPositionInCells(5, 4); // Position fixe
+            machines.add(fixedCollector);
+        }
     }
 
     private boolean cellHasMachine(int cellX, int cellY) {
@@ -176,7 +180,7 @@ public class Map {
         for (Machine machine : machines) {
             if (machine instanceof Collector) {
                 ((Collector) machine).update(this);
-            } else if ( machine instanceof Factory) {
+            } else if (machine instanceof Factory) {
                 ((Factory) machine).update(this);
             }
         }

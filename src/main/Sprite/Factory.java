@@ -17,8 +17,8 @@ public class Factory extends Machine{
 
     
     private static String imagePath = "Buildings/Factory.png" ;
-    private static int width = 35 ;
-    private static int height = 35 ;
+    private static int width = 40 ;
+    private static int height = 40 ;
 
     public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, int x, int y){
         super("Factory", capacity, imagePath, x, y, width, height);

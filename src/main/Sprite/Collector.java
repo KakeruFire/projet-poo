@@ -9,17 +9,17 @@ import ui.Inventory;
 public class Collector extends Machine {
     private Resource resourceType;
     private long collectionTime;
-    private long timeLeft;
+    private long lastCollectionTime;
 
     private static String imagePath = "Buildings/Collector.png" ;
-    private static int width = 35 ;
-    private static int height = 35 ;
+    private static int width = 40 ;
+    private static int height = 40 ;
 
     public Collector(Resource resourceType, int capacity, int x, int y){
         super("Collector", capacity, imagePath, x, y, width, height);
         this.resourceType = resourceType;
         this.collectionTime = 1000;
-        this.timeLeft = 0;
+        this.lastCollectionTime = 0;
     }
 
     public Resource getResourceType() {
@@ -82,10 +82,10 @@ public class Collector extends Machine {
     public void update(Map map){
         if (!isFull()){
             checkAndHarvest(map);
-            timeLeft++;
-            if(timeLeft >= collectionTime){
+            lastCollectionTime++;
+            if(lastCollectionTime >= collectionTime){
                 addResource(resourceType);
-                timeLeft = 0;
+                lastCollectionTime = 0;
             }
         } else {
             System.out.println("Récolteuse : Inventaire plein");

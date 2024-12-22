@@ -63,6 +63,7 @@ public abstract class Resource extends Sprite {
             isAvailable = false;
             cooldownEndTime = System.currentTimeMillis() + getCooldownDuration();
             number--;
+            
             System.out.println(name + " récolté instantanément !");
         }
     }
@@ -117,5 +118,9 @@ public abstract class Resource extends Sprite {
 
     public void setAvailable(boolean isAvailable) {
         this.isAvailable = isAvailable;
+    }
+
+    public void setHarvesting(boolean isHarvesting) {
+        this.isHarvesting = isHarvesting;
     }
 }

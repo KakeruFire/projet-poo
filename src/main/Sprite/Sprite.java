@@ -30,12 +30,10 @@ public class Sprite {
      * @param height entier représentant la hauteur du Sprite.
      */
     public Sprite(int x, int y, int width, int height) {
-        this.x = x * CellPanel.CELL_SIZE;
-        this.y = y * CellPanel.CELL_SIZE;
+        this.x = x;
+        this.y = y;
         this.width = width;
         this.height = height;
-
-        setPositionInCells(x, y);
     }
 
     /** Constructeur avec image de Sprite.
@@ -93,6 +91,7 @@ public class Sprite {
         this.y = y;
     }
 
+
     public int getCellX() {
         return x / CellPanel.CELL_SIZE;
     }
@@ -100,6 +99,15 @@ public class Sprite {
     public int getCellY() {
         return y / CellPanel.CELL_SIZE;
     }
+
+    public void setCellX(int cellX) {
+        this.x = cellX * CellPanel.CELL_SIZE;  // Conversion de la cellule en pixels
+    }
+    
+    public void setCellY(int cellY) {
+        this.y = cellY * CellPanel.CELL_SIZE;  // Conversion de la cellule en pixels
+    }
+    
 
     /** Méthode qui renvoie la largeur du Sprite.
      * 
