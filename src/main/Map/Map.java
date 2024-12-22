@@ -10,8 +10,9 @@ import Sprite.ResourceType.Wood;
 import core.GameWindow;
 import Sprite.ResourceType.Fruit;
 
-public class Map {
+public class Map { 
     private List<List<CellPanel>> grid;
+    private ArrayList<Machine> machines;
     private ArrayList<Resource> resources; // Liste des ressources sur la carte
     private Market market;
     private int rows;
@@ -26,7 +27,8 @@ public class Map {
         this.rows = rows;
         this.cols = cols;
         this.grid = new ArrayList<>();
-        this.resources = new ArrayList<>();
+        this.machines = new ArrayList<>(); // Liste des machines sur la carte
+        this.resources = new ArrayList<>(); // Liste de resources sur la carte
         this.gameWindow = gameWindow ;
 
         for (int i = 0; i < rows; i++) {
@@ -46,9 +48,19 @@ public class Map {
         System.out.println("Market Cell Y: " + market.getCellY());
         System.out.println("Market Pixel X: " + market.getX());
         System.out.println("Market Pixel Y: " + market.getY());
+        // Ajout des ressources sur la carte
+        spawnResources();
+        for (Resource resource : resources) {
+            spawnCollector(resource, 10);
+        }
+    }
 
-         // Ajout des ressources sur la carte
-         spawnResources();
+    public ArrayList<Machine> getMachines() {
+        return machines;
+    }
+
+    public ArrayList<Resource> getResources() {
+        return resources;
     }
 
     public Market getMarket() {
@@ -68,22 +80,86 @@ public class Map {
     
             // Créer une ressource aléatoire (Wood ou Fruit)
             Resource ressource = (i % 2 == 0) ? new Wood(x, y) : new Fruit(x, y);
+            Resource test = new Wood(5, 5);
+            resources.add(test);
             resources.add(ressource); // Ajouter la ressource à la liste
         }
     }
-    
 
-    public boolean canWalk(int x, int y) {
-        if (x < 0 || x >= cols || y < 0 || y >= rows) return false;
-        return grid.get(y).get(x).isWalkable();
+
+    public void spawnCollector(Resource resourceType, int capacity) {
+        int x, y;
+        do {
+            x = (int) (Math.random() * cols); // Générer un indice X
+            y = (int) (Math.random() * rows); // Générer un indice Y
+        } while (!canWalk(x, y) || cellHasMachine(x, y)); // Vérifie que la case est walkable et sans machine
+    
+        // Créer un collecteur
+        Collector collector = new Collector(resourceType, capacity, 10, 10);
+        collector.setPositionInCells(x, y); // Place dans la cellule
+    
+        // Ajouter le collecteur à la liste des machines
+        machines.add(collector);
+
+        // Placer un deuxième collecteur à une position fixe pour le test
+        if (!cellHasMachine(5, 4)) {
+            Collector fixedCollector = new Collector(resourceType, capacity, 5, 4);
+            fixedCollector.setPositionInCells(5, 4); // Position fixe
+            machines.add(fixedCollector);
+        }
     }
 
+    private boolean cellHasMachine(int cellX, int cellY) {
+        for (Machine machine : machines) {
+            if (machine.getCellX() == cellX && machine.getCellY() == cellY) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isCellEmpty(int x, int y){
+        for (Machine machine : machines) {
+            if(machine.getX() == x && machine.getY() == y){
+                return false;
+            }
+        }
+        for (Resource resource : resources) {
+            if (resource.getX() == x && resource.getY() == y) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean placeMachine(Machine machine, int x, int y){
+        if (isCellEmpty(x, y)){
+            machine.setX(x);
+            machine.setY(y);
+            machines.add(machine);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public void addResource(Resource resource){
+        resources.add(resource);
+    }
+    
     public void render(Graphics gc, Avatar hero) {
         for (List<CellPanel> row : grid) {
             for (CellPanel cell : row) {
                 cell.render(gc);
             }
         }
+    
+        // Dessiner les machines (collecteurs)
+        for (Machine machine : machines) {
+            machine.render(gc);
+            machine.renderInv(gc); // Dessin de l'inventaire si visible
+        }
+    
 
         for (Resource ressource : resources) {
             ressource.render(gc);
@@ -96,6 +172,20 @@ public class Map {
 
         // Dessiner le héros
         hero.render(gc);
+    }
+
+    public boolean canWalk(int x, int y) {
+        if (x < 0 || x >= cols || y < 0 || y >= rows) return false;
+        return grid.get(y).get(x).isWalkable();
+    }
+
+    public Machine getMachineAt(int cellX, int cellY) {
+        for (Machine machine : machines) {
+            if (machine.getCellX() == cellX && machine.getCellY() == cellY) {
+                return machine;
+            }
+        }
+        return null;
     }
 
     public Resource getResourceAt(int x, int y) {
@@ -113,6 +203,18 @@ public class Map {
         return resources;
     }
 
+    public void update(){
+        for (Machine machine : machines) {
+            if (machine instanceof Collector) {
+                ((Collector) machine).update(this);
+            } else if (machine instanceof Factory) {
+                ((Factory) machine).update(this);
+            }
+        }
+        for (Resource resource : resources) {
+            resource.update();
+        }
+    }
     public boolean isMarketAdjacent(int avatarX, int avatarY, int marketX, int marketY) {
         // Vérifie si le joueur est adjacent à l'une des 4 cellules du marché
         return (Math.abs(avatarX - marketX) <= 1 && Math.abs(avatarY - marketY) <= 1) ||

@@ -32,6 +32,8 @@ public class Sprite {
     public Sprite(int x, int y, int width, int height) {
         this.x = x;
         this.y = y;
+        this.x = x;
+        this.y = y;
         this.width = width;
         this.height = height;
     }
@@ -176,4 +178,3 @@ public class Sprite {
         this.y = cellY * CellPanel.CELL_SIZE;
     }
 }
-

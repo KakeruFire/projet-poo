@@ -8,7 +8,7 @@ public abstract class Animal extends Resource {
     private long lastProductionTime; // Dernier moment où la ressource a été produite
 
     public Animal(String name, int rarity, int harvestTime, String producedResource, int productionInterval, int x, int y, int width, int height, String imagePath) {
-        super(name, rarity, harvestTime, x, y, width, height, imagePath);
+        super(name, rarity, harvestTime, x, y, width, height, imagePath, 1);
         this.producedResource = producedResource;
         this.productionInterval = productionInterval;
         this.lastProductionTime = System.currentTimeMillis();

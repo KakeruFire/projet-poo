@@ -1,6 +1,10 @@
 package Sprite.ResourceType;
 
+import java.awt.Color;
+import java.awt.Graphics;
+
 import Sprite.Resource;
+import core.GameWindow;
 
 public class Wood extends Resource {
 
@@ -9,7 +13,7 @@ public class Wood extends Resource {
     private static int height = 35 ;
 
     public Wood(int x, int y) {
-        super("Wood", 1, 2000, x, y, width, height, imagePath);
+        super("Wood", 1, 2000, x, y, width, height, imagePath, 50);
     }
 
     @Override
@@ -19,6 +23,20 @@ public class Wood extends Resource {
 
     @Override
     public void collect() {
-        System.out.println("Wood collected!");
+        if (getNumber() == 0){
+            setCooldownEndTime(getCooldownDuration());
+            setAvailable(false);
+        } else {
+            GameWindow.getInv().addResource(this);
+        }
+    }
+
+    @Override
+    public void render(Graphics gc) {
+        super.render(gc); // Appelle le rendu du sprite
+        if (!isAvailable()) {
+            gc.setColor(Color.RED); // Dessine une indication si indisponible
+            gc.drawString("Indisponible", getX(), getY() - 10);
+        }
     }
 }

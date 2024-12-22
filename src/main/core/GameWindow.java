@@ -2,10 +2,16 @@ package core;
 
 import Sprite.Avatar;
 import Sprite.Market;
+import Sprite.Collector;
+import Sprite.Factory;
+import Sprite.Machine;
 import Sprite.Resource;
+import Sprite.ResourceType.Wood;
+import Sprite.Sprite;
 import ui.Inventory; // Pour afficher l'inventaire
 import Map.CellPanel;
 import Map.Map;
+import ui.Button;
 
 import javax.swing.*;
 
@@ -23,107 +29,114 @@ public class GameWindow {
     private GameStatePanel statePanel;
     private Avatar avatar;
     private Map map;
-    private Inventory inv;
 
-    private static final int widthScreen = 1920 ;
-    private static final int heightScreen = 830 ;
+    private static Inventory inv;
+    
+        private static final int widthScreen = 1920 ;
+        private static final int heightScreen = 830 ;
+    
+        private boolean running = true; // Contrôle pour arrêter la boucle de jeu
+        private static final int TARGET_FPS = 60; // Fréquence cible (60 images/s)
+        private static final long OPTIMAL_TIME = 1_000_000_000 / TARGET_FPS; // Temps par frame en nanosecondes
+    
+        public int getWidthScreen () {
+            return widthScreen;
+        }
+    
+        public int getHeightScreen () {
+            return heightScreen;
+        }
+    
+        public GameWindow(Avatar avatar) {
+            this.avatar = avatar;
+            this.map = new Map(15, 31, this, avatar); 
+    
+            this.inv = avatar.getInventory() ; 
+            Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
+            map.spawnCollector(woodResource, 10); // Ajoute un collecteur sur la carte
+            initialize();
+        }
+    
+        private void initialize() {
+            frame = new JFrame("La ferme en folie");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(widthScreen, heightScreen);
+            frame.setLayout(new BorderLayout());
+    
+            // Panel principal pour la carte
+            gamePanel = new JPanel() {
+                @Override
+                protected void paintComponent(Graphics gc) {
+                    super.paintComponent(gc);
+                    map.render(gc, avatar);
+                    if (inv.isVisible()){
+                        inv.render(gc); // Dessiner l'inventaire si c visible
+                    }
+                }
+            };
+            gamePanel.setBackground(Color.BLACK);
+            frame.add(gamePanel, BorderLayout.CENTER);
 
-    private boolean running = true; // Contrôle pour arrêter la boucle de jeu
-    private static final int TARGET_FPS = 60; // Fréquence cible (60 images/s)
-    private static final long OPTIMAL_TIME = 1_000_000_000 / TARGET_FPS; // Temps par frame en nanosecondes
-
-    public int getWidthScreen () {
-        return widthScreen ;
-    }
-
-    public int getHeightScreen () {
-        return heightScreen ;
-    }
-
-    public GameWindow(Avatar avatar) {
-        this.avatar = avatar;
-        this.map = new Map(15, 31, this, avatar); 
-
-        this.inv = avatar.getInventory() ; 
-        initialize();
-    }
-
-    private void initialize() {
-        frame = new JFrame("La ferme en folie");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(widthScreen, heightScreen);
-        frame.setLayout(new BorderLayout());
-
-        // Panel principal pour la carte
-        gamePanel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics gc) {
-                super.paintComponent(gc);
-                map.render(gc, avatar);
-
-                if (inv.isVisible()){
-                    inv.render(gc); // Dessiner l'inventaire si c visible
+            // Panel d'état du jeu (barres de vie, mana, etc.)
+        statePanel = new GameStatePanel(avatar);
+    
+            gamePanel.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    handleMouseClick(e);
+                }
+            });        
+    
+            // Gestion des entrées clavier
+            frame.addKeyListener(new KeyAdapter() {
+                @Override
+                public void keyPressed(KeyEvent e) {
+                    handleKeyPress(e);
+                }
+            });
+    
+            frame.add(statePanel, BorderLayout.SOUTH);
+    
+            frame.setVisible(true);
+            frame.requestFocusInWindow();
+        }
+    
+        /**
+         * Affiche ou cache l'inventaire.
+         */
+        private void toggleInventory() {
+            inv.toggleVisibility();
+            gamePanel.repaint();
+            statePanel.repaint();
+        }
+    
+        // * Méthodes de handle pour gérer les clics ou les touches du clavier
+        private void handleKeyPress(KeyEvent e) {
+            switch (e.getKeyCode()) {
+                case KeyEvent.VK_UP -> avatar.move(Direction.UP, map);
+                case KeyEvent.VK_DOWN -> avatar.move(Direction.DOWN, map);
+                case KeyEvent.VK_LEFT -> avatar.move(Direction.LEFT, map);
+                case KeyEvent.VK_RIGHT -> avatar.move(Direction.RIGHT, map);
+            }
+    
+            gamePanel.repaint();
+            statePanel.update();
+        }
+    
+        private void handleMouseClick(MouseEvent e) {
+            int mouseX = e.getX();
+            int mouseY = e.getY();
+            int cellX = e.getX() / CellPanel.CELL_SIZE; // Convertir en coordonnées logiques
+            int cellY = e.getY() / CellPanel.CELL_SIZE;
+        
+            // Vérifier si une ressource a été cliquée
+            for (Resource resource : map.getRessources()) {
+                if (resource.getCellX() == cellX && resource.getCellY() == cellY) {
+                    avatar.interactWithResource(resource, map.getRessources());
+                    break;
                 }
             }
-        };
-        gamePanel.setBackground(Color.BLACK);
-        frame.add(gamePanel, BorderLayout.CENTER);
-
-        // Panel d'état du jeu (barres de vie, mana, etc.)
-        statePanel = new GameStatePanel(avatar);
-
-        gamePanel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                handleMouseClick(e);
-            }
-        });        
-
-        // Gestion des entrées clavier
-        frame.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                handleKeyPress(e);
-            }
-        });
-
-        
-        frame.add(statePanel, BorderLayout.SOUTH);
-
-        frame.setVisible(true);
-        frame.requestFocusInWindow();
-    }
-
-
-    private void handleKeyPress(KeyEvent e) {
-        switch (e.getKeyCode()) {
-            case KeyEvent.VK_UP -> avatar.move(Direction.UP, map);
-            case KeyEvent.VK_DOWN -> avatar.move(Direction.DOWN, map);
-            case KeyEvent.VK_LEFT -> avatar.move(Direction.LEFT, map);
-            case KeyEvent.VK_RIGHT -> avatar.move(Direction.RIGHT, map);
-        }
-
-        gamePanel.repaint();
-        statePanel.update();
-    }
-
-    private void handleMouseClick(MouseEvent e) {
-        int mouseX = e.getX();
-        int mouseY = e.getY();
-        int cellX = e.getX() / CellPanel.CELL_SIZE;
-        int cellY = e.getY() / CellPanel.CELL_SIZE;
-
-        System.out.println("Clic détecté aux coordonnées (pixels) : " + e.getX() + ", " + e.getY());
-        System.out.println("Clic converti en position cellule : " + cellX + ", " + cellY);
-    
-        for (Resource resource : map.getRessources()) {
-            if (resource.getCellX() == cellX && resource.getCellY() == cellY) {
-                avatar.interactWithResource(resource, map.getRessources());
-                break;
-            }
-        }
-
-        // Vérification du marché
+            // Vérification du marché
         Market market = map.getMarket();
         if (map.isMarketAdjacent(avatar.getCellX(), avatar.getCellY(), market.getCellX(), market.getCellY())) {
             market.openMarket();
@@ -133,23 +146,64 @@ public class GameWindow {
         } else {
             market.closeMarket();
         }
-
         
-        gamePanel.repaint();
-    }    
-
-    public void start() {
-        Timer timer = new Timer(16, e -> updateGame()); // 60 FPS
-        timer.start();
-    }
+            // Vérifier si une machine a été cliquée
+            for (Machine machine : map.getMachines()) {
+                if (machine.getX() == cellX && machine.getY() == cellY && avatar.isAdjacentTo(cellX, cellY)) {
+                    System.out.println("Machine trouvée : " + machine.getClass().getSimpleName());
+                    if (machine instanceof Collector collector) {
+                        System.out.println("Action sur un Collector.");
+                        collector.operate(); // Opérer la récolte
+                        collector.transferAllTo(inv, collector.getResourceType()); // Transfert au joueur
+                    } else if (machine instanceof Factory factory) {
+                        System.out.println("Action sur une Factory.");
+                        factory.operate(); // Démarrer la production
+                        factory.transferAllTo(inv, factory.getFinalProduct()); // Transfert des produits au joueur
+                    }
+                    gamePanel.repaint();
+                    return; // Sortir après traitement
+                }
+            }
+        
+            // Aucune ressource ni machine n'a été trouvée
+            System.out.println("Aucun élément interactif trouvé à (" + cellX + ", " + cellY + ").");
+        }   
     
-    private void updateGame() {
-        avatar.update(); // Mettre à jour la position de l'avatar
-        gamePanel.repaint(); // Redessiner la carte et l'avatar
+        public void start() {
+            Timer timer = new Timer(16, e -> updateGame()); // 60 FPS
+            timer.start();
+        }
+        
+        private void updateGame() {
+            avatar.update(); // Mettre à jour la position de l'avatar
+            for (Machine machine : map.getMachines()) {
+                if (machine instanceof Collector c){
+                    c.update(map); // Appeler la méthode update des machines (collecteurs)
+                } else if (machine instanceof Factory f){
+                    f.update(map);
+                }
+            }
+            gamePanel.repaint(); // Redessiner la carte et l'avatar
+        }
+    
+        public void stop() {
+            running = false; // Arrêter la boucle de jeu
+        }
+    
+        // * Getter des dimensions de la fenêtre du jeu
+        public static int getWidthscreen() {
+            return widthScreen;
+        }
+    
+        public static int getHeightscreen() {
+            return heightScreen;
+        }
+    
+        public Avatar getAvatar() {
+            return avatar;
+        }
+    
+        public static Inventory getInv() {
+            return inv;
     }
-
-    public void stop() {
-        running = false; // Arrêter la boucle de jeu
-    }
-
 }

@@ -1,6 +1,7 @@
 package Sprite.ResourceType;
 
 import Sprite.Resource;
+import core.GameWindow;
 
 public class Fruit extends Resource {
 
@@ -9,7 +10,7 @@ public class Fruit extends Resource {
     private static int height = 35 ;
 
     public Fruit(int x, int y) {
-        super("Fruit", 2, 2000, x, y, width, height, imagePath);
+        super("Fruit", 2, 2000, x, y, width, height, imagePath, 10);
     }
 
     @Override
@@ -19,6 +20,11 @@ public class Fruit extends Resource {
 
     @Override
     public void collect() {
-        System.out.println("Fruit collected!");
+        if (getNumber() == 0){
+            setCooldownEndTime(getCooldownDuration());
+            setAvailable(false);
+        } else {
+            GameWindow.getInv().addResource(this);
+        }
     }
 }

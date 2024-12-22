@@ -16,6 +16,7 @@ public class Inventory {
     private boolean isVisible; // Indique si l'inventaire est actuellement affiché
     private Button invBtn; // Bouton pour ouvrir/fermer l'inventaire
     private int x, y, width, height; // Dimensions et position de l'inventaire
+    private int capacity;
 
     /**
      * Constructeur de la classe Inventory.
@@ -79,6 +80,15 @@ public class Inventory {
         if (invBtn.isClicked(mouseX, mouseY)) {
             isVisible = !isVisible; // Bascule l'état d'affichage
         }
+    }
+
+    /**
+     * Méthode qui renvoie si l'inventaire est rempli ou non.
+     * 
+     * @return true si la taille de 'resources' est supérieure ou égale à capacity, sinon false.
+     */
+    public boolean isFull(){
+        return resources.size() >= capacity;
     }
 
     /**
