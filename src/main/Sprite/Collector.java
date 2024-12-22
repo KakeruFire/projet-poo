@@ -1,13 +1,15 @@
 package Sprite;
 
 import java.awt.Graphics;
+
 import Map.CellPanel;
+import Map.Map;
 import ui.Inventory;
 
 public class Collector extends Machine {
     private Resource resourceType;
-    private int collectionTime;
-    private int timeLeft;
+    private long collectionTime;
+    private long timeLeft;
 
     private static String imagePath = "Buildings/Collector.png" ;
     private static int width = 35 ;
@@ -64,14 +66,29 @@ public class Collector extends Machine {
         return false;
     }
 
-    @Override
-    public void update(){
+    public void checkAndHarvest(Map map) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (dx == 0 && dy == 0) continue;
+                Resource resource = map.getResourceAt(getX() + dx, getY() + dy);
+                if (resource != null && resource.isAvailable()) {
+                    resource.collect();
+                    addResource(resource);
+                }
+            }
+        }
+    }
+
+    public void update(Map map){
         if (!isFull()){
+            checkAndHarvest(map);
             timeLeft++;
             if(timeLeft >= collectionTime){
                 addResource(resourceType);
                 timeLeft = 0;
             }
+        } else {
+            System.out.println("Récolteuse : Inventaire plein");
         }
     }
 }

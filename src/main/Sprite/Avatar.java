@@ -36,6 +36,12 @@ public class Avatar extends Sprite{
         health = Math.max(0, health - amount);
     }
 
+    public boolean isAdjacentTo(int targetX, int targetY){
+        int dx = Math.abs(getX() - targetX);
+        int dy = Math.abs(getY() - targetY);
+        return dx <= 1 && dy <= 1;
+    }
+
     // Méthode pour déplacer l'avatar
     public void move(Direction direction, Map.Map map) {
         int newX = getX();

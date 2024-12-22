@@ -33,6 +33,9 @@ public class Map {
         }
         // Ajout des ressources sur la carte
         spawnResources();
+        for (Resource resource : resources) {
+            spawnCollector(resource, 10);
+        }
     }
 
     public ArrayList<Machine> getMachines() {
@@ -55,9 +58,9 @@ public class Map {
     
             // Créer une ressource aléatoire (Wood ou Fruit)
             Resource ressource = (i % 2 == 0) ? new Wood(x, y) : new Fruit(x, y);
+            Resource test = new Wood(5, 5);
+            resources.add(test);
             resources.add(ressource); // Ajouter la ressource à la liste
-
-            System.out.println("Ressource placé sur la case (" + x + ", " + y + ")");
         }
     }
 
@@ -72,11 +75,12 @@ public class Map {
         // Créer un collecteur
         Collector collector = new Collector(resourceType, capacity, 10, 10);
         collector.setPositionInCells(x, y); // Place dans la cellule
+        Collector truc = new Collector(resourceType, capacity, 10, 10);
+        collector.setPositionInCells(5, 4);
     
         // Ajouter le collecteur à la liste des machines
         machines.add(collector);
-    
-        System.out.println("Collecteur placé sur la case (" + x + ", " + y + ")");
+        machines.add(truc);
     }
 
     private boolean cellHasMachine(int cellX, int cellY) {
@@ -86,6 +90,35 @@ public class Map {
             }
         }
         return false;
+    }
+
+    public boolean isCellEmpty(int x, int y){
+        for (Machine machine : machines) {
+            if(machine.getX() == x && machine.getY() == y){
+                return false;
+            }
+        }
+        for (Resource resource : resources) {
+            if (resource.getX() == x && resource.getY() == y) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean placeMachine(Machine machine, int x, int y){
+        if (isCellEmpty(x, y)){
+            machine.setX(x);
+            machine.setY(y);
+            machines.add(machine);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public void addResource(Resource resource){
+        resources.add(resource);
     }
     
     public void render(Graphics gc, Avatar hero) {
@@ -104,8 +137,6 @@ public class Map {
 
         for (Resource ressource : resources) {
             ressource.render(gc);
-            System.out.println("Ressource dessinée aux coordonnées (cellules) : " 
-                           + ressource.getX() + ", " + ressource.getY());
         }
 
         // Dessiner le héros
@@ -141,4 +172,16 @@ public class Map {
         return resources;
     }
     
+    public void update(){
+        for (Machine machine : machines) {
+            if (machine instanceof Collector) {
+                ((Collector) machine).update(this);
+            } else if ( machine instanceof Factory) {
+                ((Factory) machine).update(this);
+            }
+        }
+        for (Resource resource : resources) {
+            resource.update();
+        }
+    }
 }

@@ -11,9 +11,10 @@ public abstract class Resource extends Sprite {
     private long cooldownEndTime;  // Temps après lequel la ressource sera disponible
     private boolean isHarvesting;  // Indique si une récolte laborieuse est en cours
     private long harvestingStartTime; // Temps de début de la récolte laborieuse
+    private int number; // Nombre limite de ressource à un endroit
 
     // Constructeur
-    public Resource(String name, int rarity, int harvestTime, int x, int y, int width, int height, String imagePath) {
+    public Resource(String name, int rarity, int harvestTime, int x, int y, int width, int height, String imagePath, int number) {
         super(imagePath, x * CellPanel.CELL_SIZE, y * CellPanel.CELL_SIZE, width, height);
         this.name = name;
         this.rarity = rarity;
@@ -21,6 +22,7 @@ public abstract class Resource extends Sprite {
         this.isAvailable = true;
         this.cooldownEndTime = 0;
         this.isHarvesting = false;
+        this.number = number;
     }
 
     // Méthode pour collecter la ressource
@@ -49,6 +51,7 @@ public abstract class Resource extends Sprite {
         if (isHarvesting) {
             isHarvesting = false;
             isAvailable = false;
+            number--;
             cooldownEndTime = System.currentTimeMillis() + getCooldownDuration();
             System.out.println(name + " récolté avec succès !");
         }
@@ -59,6 +62,7 @@ public abstract class Resource extends Sprite {
         if (isAvailable) {
             isAvailable = false;
             cooldownEndTime = System.currentTimeMillis() + getCooldownDuration();
+            number--;
             System.out.println(name + " récolté instantanément !");
         }
     }
@@ -101,5 +105,17 @@ public abstract class Resource extends Sprite {
 
     public boolean isAvailable() {
         return isAvailable;
+    }
+
+    public int getNumber() {
+        return number;
+    }
+
+    public void setCooldownEndTime(long cooldownEndTime) {
+        this.cooldownEndTime = cooldownEndTime;
+    }
+
+    public void setAvailable(boolean isAvailable) {
+        this.isAvailable = isAvailable;
     }
 }
