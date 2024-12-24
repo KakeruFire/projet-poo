@@ -4,8 +4,10 @@ import java.awt.*;
 import java.util.ArrayList;
 
 import core.Direction;
+import core.KeyHandler;
 import ui.Inventory;
 import Map.CellPanel;
+import Map.Map;
 
 public class Avatar extends Sprite{
     private int pixelX, pixelY; // Position en pixels pour animation fluide
@@ -56,10 +58,16 @@ public class Avatar extends Sprite{
         return false; // Pas assez d'argent
     }
 
-    public void move(Direction direction, Map.Map map) {
+    public void move(Direction direction, Map map, KeyHandler keyHandler) {
+        // Si la touche est relâchée, on arrête le mouvement
+        if (!keyHandler.isDirectionPressed(direction)) {
+            return; // Si la touche n'est plus enfoncée, l'avatar arrête de se déplacer
+        }
+    
         int newCellX = getCellX();  // Coordonnée logique actuelle
         int newCellY = getCellY();
     
+        // Calculer les nouvelles coordonnées logiques en fonction de la direction
         switch (direction) {
             case UP -> newCellY--;
             case DOWN -> newCellY++;
@@ -69,23 +77,37 @@ public class Avatar extends Sprite{
     
         // Vérifier si la case cible est walkable
         if (map.canWalk(newCellX, newCellY)) {
-            // Mise à jour des coordonnées logiques
-            setCellX(newCellX);  // Utilise le setter pour mettre à jour la position en cellules
+            // Mise à jour des coordonnées logiques et de la cible en pixels
+            setCellX(newCellX);
             setCellY(newCellY);
-    
-            // Mise à jour des coordonnées en pixels pour la position graphique
             targetX = newCellX * CellPanel.CELL_SIZE;
             targetY = newCellY * CellPanel.CELL_SIZE;
         }
     }
     
-    // Mise à jour pour un déplacement progressif
-    public void update() {
+    public void update(KeyHandler keyHandler, Map map) {
+        // Si l'avatar n'est pas en déplacement, vérifier les touches
+        if (pixelX == targetX && pixelY == targetY) {
+            if (keyHandler.upPressed) {
+                move(Direction.UP, map, keyHandler);
+            } else if (keyHandler.downPressed) {
+                move(Direction.DOWN, map, keyHandler);
+            } else if (keyHandler.leftPressed) {
+                move(Direction.LEFT, map, keyHandler);
+            } else if (keyHandler.rightPressed) {
+                move(Direction.RIGHT, map, keyHandler);
+            }
+            return; // Rien à faire si l'avatar est déjà à la cible
+        }
+    
+        // Mise à jour de la position pixelisée pour un déplacement fluide
         if (pixelX < targetX) pixelX = Math.min(pixelX + SPEED, targetX);
         if (pixelX > targetX) pixelX = Math.max(pixelX - SPEED, targetX);
         if (pixelY < targetY) pixelY = Math.min(pixelY + SPEED, targetY);
         if (pixelY > targetY) pixelY = Math.max(pixelY - SPEED, targetY);
     }
+    
+    
 
     public void interactWithResource(Resource resource, ArrayList<Resource> resources) {
         if (resource.getCellX() == this.getCellX() && resource.getCellY() == this.getCellY()) {
@@ -116,5 +138,6 @@ public class Avatar extends Sprite{
     public Inventory getInventory() {
         return inventory;
     }
+    
 
 }

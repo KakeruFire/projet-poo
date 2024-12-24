@@ -27,17 +27,18 @@ public class GameWindow {
     private JFrame frame;
     private JPanel gamePanel;
     private GameStatePanel statePanel;
+
     private Avatar avatar;
     private Map map;
-
+    private KeyHandler keyHandler;
     private static Inventory inv;
     
-        private static final int widthScreen = 1920 ;
-        private static final int heightScreen = 830 ;
+    private static final int widthScreen = 1920 ;
+    private static final int heightScreen = 830 ;
     
-        private boolean running = true; // Contrôle pour arrêter la boucle de jeu
-        private static final int TARGET_FPS = 60; // Fréquence cible (60 images/s)
-        private static final long OPTIMAL_TIME = 1_000_000_000 / TARGET_FPS; // Temps par frame en nanosecondes
+    private boolean running = true; // Contrôle pour arrêter la boucle de jeu
+    private static final int TARGET_FPS = 60; // Fréquence cible (60 images/s)
+    private static final long OPTIMAL_TIME = 1_000_000_000 / TARGET_FPS; // Temps par frame en nanosecondes
     
         public int getWidthScreen () {
             return widthScreen;
@@ -50,7 +51,7 @@ public class GameWindow {
         public GameWindow(Avatar avatar) {
             this.avatar = avatar;
             this.map = new Map(15, 31, this, avatar); 
-    
+            this.keyHandler = new KeyHandler();
             this.inv = avatar.getInventory() ; 
             Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
             map.spawnCollector(woodResource, 10); // Ajoute un collecteur sur la carte
@@ -62,6 +63,8 @@ public class GameWindow {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setSize(widthScreen, heightScreen);
             frame.setLayout(new BorderLayout());
+
+            frame.addKeyListener(keyHandler); // Ajouter KeyHandler
     
             // Panel principal pour la carte
             gamePanel = new JPanel() {
@@ -113,10 +116,10 @@ public class GameWindow {
         // * Méthodes de handle pour gérer les clics ou les touches du clavier
         private void handleKeyPress(KeyEvent e) {
             switch (e.getKeyCode()) {
-                case KeyEvent.VK_UP -> avatar.move(Direction.UP, map);
-                case KeyEvent.VK_DOWN -> avatar.move(Direction.DOWN, map);
-                case KeyEvent.VK_LEFT -> avatar.move(Direction.LEFT, map);
-                case KeyEvent.VK_RIGHT -> avatar.move(Direction.RIGHT, map);
+                case KeyEvent.VK_UP -> avatar.move(Direction.UP, map, keyHandler);
+                case KeyEvent.VK_DOWN -> avatar.move(Direction.DOWN, map, keyHandler);
+                case KeyEvent.VK_LEFT -> avatar.move(Direction.LEFT, map,keyHandler);
+                case KeyEvent.VK_RIGHT -> avatar.move(Direction.RIGHT, map,keyHandler);
             }
     
             gamePanel.repaint();
@@ -175,16 +178,17 @@ public class GameWindow {
         }
         
         private void updateGame() {
-            avatar.update(); // Mettre à jour la position de l'avatar
+            avatar.update(keyHandler, map); // Passe KeyHandler pour gérer les mouvements
             for (Machine machine : map.getMachines()) {
-                if (machine instanceof Collector c){
-                    c.update(map); // Appeler la méthode update des machines (collecteurs)
-                } else if (machine instanceof Factory f){
+                if (machine instanceof Collector c) {
+                    c.update(map);
+                } else if (machine instanceof Factory f) {
                     f.update(map);
                 }
             }
-            gamePanel.repaint(); // Redessiner la carte et l'avatar
+            gamePanel.repaint();
         }
+        
     
         public void stop() {
             running = false; // Arrêter la boucle de jeu
