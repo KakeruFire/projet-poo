@@ -3,6 +3,9 @@ package ui;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
 import Sprite.Resource;
 
 /**
@@ -25,6 +28,7 @@ public class Inventory {
         BufferedImage inventoryImage = ResourceLoader.loadImage("buttons/inventory.png");
         resources = new ArrayList<>();
         isVisible = false;
+        this.capacity = 10 ;
     
         // Initialisation des dimensions et de la position
         width = 800; // Largeur de l'inventaire
@@ -53,14 +57,16 @@ public class Inventory {
         return resources ;
     }
 
-    /**
-     * Ajoute une ressource à l'inventaire.
-     *
-     * @param resource La ressource à ajouter.
-     */
     public void addResource(Resource resource) {
-        resources.add(resource);
+        for (Resource res : resources) {
+            if (res.getName().equals(resource.getName())) {
+                res.increaseNumber(1); // Si la ressource existe déjà, augmentez son nombre
+                return;
+            }
+        }
+        resources.add(resource); // Ajoutez une nouvelle ressource
     }
+    
 
     /**
      * Méthode qui affiche ou pas l'inventaire.
@@ -187,5 +193,34 @@ public class Inventory {
             }
         }
     }  
+
+    /**
+     * Retourne la quantité d'une ressource spécifique dans l'inventaire.
+     *
+     * @param resourceName Le nom de la ressource.
+     * @return La quantité de la ressource, ou 0 si elle n'existe pas.
+     */
+    public int getQuantity(String resourceName) {
+        for (Resource resource : resources) {
+            if (resource.getName().equals(resourceName)) {
+                return resource.getNumber();
+            }
+        }
+        return 0; // Retourne 0 si la ressource n'est pas trouvée
+    }
+    
+
+    /**
+     * Retourne une vue sous forme de Map des ressources et de leurs quantités.
+     *
+     * @return Une Map où les clés sont les noms des ressources et les valeurs leurs quantités.
+     */
+    public Map<String, Integer> getResourcesMap() {
+        Map<String, Integer> resourcesMap = new HashMap<>();
+        for (Resource resource : resources) {
+            resourcesMap.put(resource.getName(), resource.getNumber());
+        }
+        return resourcesMap;
+    }
 
 }

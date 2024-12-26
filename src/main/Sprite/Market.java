@@ -3,6 +3,8 @@ package Sprite;
 import java.awt.*;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import Map.CellPanel;
 import ui.Inventory;
@@ -69,14 +71,62 @@ public class Market extends Sprite {
         }
     }*/
 
-    /*public void buyResource(String resourceName, int quantity, Avatar avatar) {
-        int totalCost = prices.get(resourceName) * quantity;
-        if (money >= totalCost) {
-            money -= totalCost; // Retirer l'argent du marché
-            inventory.put(resourceName, inventory.getOrDefault(resourceName, 0) + quantity); // Ajouter au marché
-            avatar.removeMoney(totalCost);
+    public void buyResource(String resourceName, int quantity, Avatar avatar) {
+        Resource marketResource = null;
+    
+        // Parcourir l'inventaire du marché pour trouver la ressource
+        for (Resource res : inventory.getRessources()) {
+            if (res.getName().equals(resourceName)) {
+                marketResource = res;
+                break;
+            }
         }
-    }*/
+    
+        if (marketResource == null || marketResource.getNumber() < quantity) {
+            System.out.println("Ressource indisponible ou quantité insuffisante.");
+            return;
+        }
+    
+        // Calculer le coût total
+        int totalCost = prices.getOrDefault(resourceName, 0) * quantity;
+    
+        if (avatar.getMoney() >= totalCost) {
+            // Réduire la quantité dans l'inventaire du marché
+            marketResource.reduceNumber(quantity);
+    
+            // Mise à jour de l'avatar
+            avatar.removeMoney(totalCost);
+    
+            // Ajouter les ressources dans l'inventaire de l'avatar
+            for (int i = 0; i < quantity; i++) {
+                Resource resourceCopy = createResourceCopy(marketResource);
+                avatar.getInventory().addResource(resourceCopy);
+            }
+    
+            System.out.println("Vous avez acheté " + quantity + " " + resourceName + " pour " + totalCost + " pièces.");
+        } else {
+            System.out.println("Vous n'avez pas assez d'argent.");
+        }
+    }
+
+    private Resource createResourceCopy(Resource resource) {
+        return new Resource(
+            resource.getName(),
+            resource.getRarity(),
+            resource.getHarvestTime(),
+            resource.getX() / CellPanel.CELL_SIZE,
+            resource.getY() / CellPanel.CELL_SIZE,
+            resource.getImagePath(),
+            resource.getPrice(),
+            1 // Une unité à la fois
+        ) {
+            @Override
+            public long getCooldownDuration() {
+                return resource.getCooldownDuration();
+            }
+        };
+    }
+    
 
     @Override
     public void render(Graphics gc) {
@@ -125,4 +175,15 @@ public class Market extends Sprite {
             }
         }
     }
+
+    public Map<String, Integer> getAvailableResources() {
+        Map<String, Integer> availableResources = new HashMap<>();
+        for (Resource res : inventory.getRessources()) {
+            if (res.getNumber() > 0) {
+                availableResources.put(res.getName(), res.getNumber());
+            }
+        }
+        return availableResources;
+    }
+    
 }

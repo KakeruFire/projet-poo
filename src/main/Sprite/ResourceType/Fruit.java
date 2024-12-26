@@ -6,11 +6,9 @@ import core.GameWindow;
 public class Fruit extends Resource {
 
     private static String imagePath = "Resources/Fruit.png" ;
-    private static int width = 35 ;
-    private static int height = 35 ;
 
     public Fruit(int x, int y) {
-        super("Fruit", 2, 2000, x, y, width, height, imagePath, 10);
+        super("Fruit", 2, 2000, x, y,  imagePath, 10 ,20);
     }
 
     @Override

@@ -19,41 +19,44 @@ public class MarketUi extends JFrame {
 
     private int money;
     private List<Resource> resources;
+    private Inventory inventory ;
 
     public MarketUi(Avatar avatar, Market market, List<Resource> resources) {
         super("Market");
-
+    
         setUndecorated(true);
-
+        this.inventory = avatar.getInventory() ;
         this.money = avatar.getMoney();
-        this.resources = resources;
-
+        this.resources= ResourceFactory.getAllResources();
+        System.out.println("Resources loaded: " + resources.size());
+    
         // Configuration de la fenêtre principale
         setSize(800, 600);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
-
+    
         // Initialisation des panneaux principaux
         mainPanel = new JPanel();
         cardLayout = new CardLayout();
         mainPanel.setLayout(cardLayout);
-
+    
         inventoryPanel = createInventoryPanel();
         sellPanel = createSimplePanel("Sell Section");
-        buyPanel = createSimplePanel("Buy Section");
-
+        buyPanel = createBuyPanel(); // Associer la méthode correcte
+    
         mainPanel.add(inventoryPanel, "Inventory");
         mainPanel.add(sellPanel, "Sell");
         mainPanel.add(buyPanel, "Buy");
-
+    
         // Ajouter un panneau supérieur avec des boutons de navigation
         JPanel headerPanel = createHeaderPanel(market);
-
+    
         // Ajouter le panneau principal et l'en-tête
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(headerPanel, BorderLayout.NORTH);
         getContentPane().add(mainPanel, BorderLayout.CENTER);
     }
+    
 
     private JPanel createHeaderPanel(Market market) {
         JPanel headerPanel = new JPanel(new BorderLayout());
@@ -96,34 +99,59 @@ public class MarketUi extends JFrame {
     private JPanel createInventoryPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BorderLayout());
-
+    
+        // Titre de l'inventaire
         JLabel titleLabel = new JLabel("Your Inventory", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
         panel.add(titleLabel, BorderLayout.NORTH);
-
+    
+        // Conteneur pour les ressources
         JPanel gridPanel = new JPanel();
-        gridPanel.setLayout(new GridLayout(0, 4, 10, 10)); // 4 colonnes
-
-        for (Resource resource : resources) {
+        gridPanel.setLayout(new GridLayout(0, 4, 10, 10)); // 4 colonnes, espaces plus significatifs
+    
+        for (Resource resource : inventory.getRessources()) {
             JPanel resourcePanel = new JPanel();
             resourcePanel.setLayout(new BorderLayout());
             resourcePanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-
-            JLabel imageLabel = new JLabel(new ImageIcon(resource.getImage()));
+    
+            // Image redimensionnée
+            Image scaledImage = resource.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
+            JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
+            imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+    
+            // Nom de la ressource
             JLabel nameLabel = new JLabel(resource.getName(), SwingConstants.CENTER);
-
+            nameLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+    
+            // Quantité et rareté
+            JPanel infoPanel = new JPanel();
+            infoPanel.setLayout(new GridLayout(2, 1)); // Une ligne pour la quantité, une pour la rareté
+            JLabel quantityLabel = new JLabel("Qty: " + resource.getNumber(), SwingConstants.CENTER);
+            quantityLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+            JLabel rarityLabel = new JLabel("Rarity: " + resource.getRarity(), SwingConstants.CENTER);
+            rarityLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+    
+            infoPanel.add(quantityLabel);
+            infoPanel.add(rarityLabel);
+    
+            // Ajouter les composants au panneau de la ressource
             resourcePanel.add(imageLabel, BorderLayout.CENTER);
-            resourcePanel.add(nameLabel, BorderLayout.SOUTH);
-
+            resourcePanel.add(nameLabel, BorderLayout.NORTH);
+            resourcePanel.add(infoPanel, BorderLayout.SOUTH);
+    
+            // Ajouter au panneau de la grille
             gridPanel.add(resourcePanel);
         }
-
+    
+        // Ajout d'une barre de défilement
         JScrollPane scrollPane = new JScrollPane(gridPanel);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+    
         panel.add(scrollPane, BorderLayout.CENTER);
         return panel;
     }
+    
 
     private JPanel createSimplePanel(String title) {
         JPanel panel = new JPanel();
@@ -140,4 +168,55 @@ public class MarketUi extends JFrame {
         this.money = newMoney;
         moneyLabel.setText("Coins: " + money);
     }
+
+    private JPanel createBuyPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+    
+        JLabel titleLabel = new JLabel("Buy Resources", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        panel.add(titleLabel, BorderLayout.NORTH);
+    
+        JPanel gridPanel = new JPanel();
+        gridPanel.setLayout(new GridLayout(0, 4, 5, 5)); // 4 colonnes avec marges réduites
+    
+        for (Resource resource : resources) {
+            JPanel resourcePanel = new JPanel();
+            resourcePanel.setLayout(new BorderLayout());
+            resourcePanel.setPreferredSize(new Dimension(100, 120)); // Taille compacte des cellules
+    
+            JLabel imageLabel = new JLabel(new ImageIcon(resource.getImage()));
+            imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+            resourcePanel.add(imageLabel, BorderLayout.CENTER);
+    
+            JLabel nameLabel = new JLabel(resource.getName(), SwingConstants.CENTER);
+            resourcePanel.add(nameLabel, BorderLayout.NORTH);
+    
+            JButton buyButton = new JButton("Buy");
+            buyButton.addActionListener(e -> {
+                if (money >= resource.getPrice()) {
+                    if (!inventory.isFull()) {
+                        money -= resource.getPrice();
+                        updateMoney(money);
+                        inventory.addResource(resource);
+                        JOptionPane.showMessageDialog(this, "You bought: " + resource.getName());
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Your inventory is full!");
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(this, "Not enough money!");
+                }
+            });
+            
+            resourcePanel.add(buyButton, BorderLayout.SOUTH);
+    
+            gridPanel.add(resourcePanel);
+        }
+    
+        JScrollPane scrollPane = new JScrollPane(gridPanel);
+        scrollPane.setPreferredSize(new Dimension(600, 400)); // Taille fixe de la grille
+        panel.add(scrollPane, BorderLayout.CENTER);
+    
+        return panel;
+    }    
 }
