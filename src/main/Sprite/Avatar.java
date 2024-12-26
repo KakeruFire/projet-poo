@@ -12,7 +12,7 @@ public class Avatar extends Sprite{
     private int targetX, targetY; // Position cible en pixels
     private static final int SPEED = 5; // Vitesse de déplacement en pixels par frame
 
-    private int health;
+    private int money;
 
     private Inventory inventory; // Inventaire de l'avatar
     private boolean isHarvesting; // Indique si l'avatar est en train de récolter
@@ -21,19 +21,23 @@ public class Avatar extends Sprite{
 
     public Avatar(String imagePath, int x, int y, int width, int height) {
         super(imagePath, x, y, width, height);
-        this.health = 100 ;
+        this.money = 100 ;
         
         this.inventory = new Inventory();
         this.isHarvesting = false;
     }
 
 
-    public int getHealth() {
-        return health;
+    public int getMoney() {
+        return money;
     }
 
-    public void decreaseHealth(int amount) {
-        health = Math.max(0, health - amount);
+    public void addMoney(int amount) {
+        if (amount > 0) {
+            money += amount;
+        } else {
+            System.out.println("Montant invalide.");
+        }
     }
 
     public boolean isAdjacentTo(int targetX, int targetY){
@@ -42,27 +46,39 @@ public class Avatar extends Sprite{
         return dx <= 1 && dy <= 1;
     }
 
-    // Méthode pour déplacer l'avatar
-    public void move(Direction direction, Map.Map map) {
-        int newX = getX();
-        int newY = getY();
 
-        switch (direction) {
-            case UP -> newY--;
-            case DOWN -> newY++;
-            case LEFT -> newX--;
-            case RIGHT -> newX++;
+    // Méthode pour retirer de l'argent
+    public boolean removeMoney(int amount) {
+        if (amount <= money) {
+            this.money -= amount;
+            return true; // Retrait réussi
         }
-
-        // Vérifier si la case cible est walkable
-        if (map.canWalk(newX, newY)) {
-            setX(newX);
-            setY(newY);
-            targetX = getX() * CellPanel.CELL_SIZE;
-            targetY = getY() * CellPanel.CELL_SIZE;
-        }
+        return false; // Pas assez d'argent
     }
 
+    public void move(Direction direction, Map.Map map) {
+        int newCellX = getCellX();  // Coordonnée logique actuelle
+        int newCellY = getCellY();
+    
+        switch (direction) {
+            case UP -> newCellY--;
+            case DOWN -> newCellY++;
+            case LEFT -> newCellX--;
+            case RIGHT -> newCellX++;
+        }
+    
+        // Vérifier si la case cible est walkable
+        if (map.canWalk(newCellX, newCellY)) {
+            // Mise à jour des coordonnées logiques
+            setCellX(newCellX);  // Utilise le setter pour mettre à jour la position en cellules
+            setCellY(newCellY);
+    
+            // Mise à jour des coordonnées en pixels pour la position graphique
+            targetX = newCellX * CellPanel.CELL_SIZE;
+            targetY = newCellY * CellPanel.CELL_SIZE;
+        }
+    }
+    
     // Mise à jour pour un déplacement progressif
     public void update() {
         if (pixelX < targetX) pixelX = Math.min(pixelX + SPEED, targetX);
@@ -72,13 +88,15 @@ public class Avatar extends Sprite{
     }
 
     public void interactWithResource(Resource resource, ArrayList<Resource> resources) {
-        // Marquer la ressource comme collectée
-        resource.collect();
-        // Ajouter la ressource à l'inventaire
-        inventory.addResource(resource);
-        // Retirer la ressource de la liste
-        resources.remove(resource);
-    }
+        if (resource.getCellX() == this.getCellX() && resource.getCellY() == this.getCellY()) {
+            // Marquer la ressource comme collectée
+            resource.collect();
+            // Ajouter la ressource à l'inventaire
+            inventory.addResource(resource);
+            // Retirer la ressource de la liste
+            resources.remove(resource);
+        }
+    }  
     
 
     @Override

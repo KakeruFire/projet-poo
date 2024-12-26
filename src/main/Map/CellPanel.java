@@ -5,10 +5,11 @@ import java.awt.image.BufferedImage;
 import ui.ResourceLoader;
 
 public class CellPanel {
-    public static final int CELL_SIZE = 40 ;
+    public static final int CELL_SIZE = 49 ;
     private int x;
     private int y;
     private boolean walkable;
+    private boolean isMarket = false;
 
     private static BufferedImage grassImage;  // Déclaration statique pour un chargement unique
     private static BufferedImage roadImage;   // Déclaration statique pour un chargement unique
@@ -33,6 +34,19 @@ public class CellPanel {
 
     public static int getCellSize() {
         return CELL_SIZE;
+    }
+
+    public void setWalkable(boolean walk) {
+        this.walkable = walk;
+    }
+
+    public boolean isMarket() {
+        return isMarket;
+    }
+
+    public void setMarket(boolean isMarket) {
+        this.walkable = false ;
+        this.isMarket = isMarket;
     }
 
     public void render(Graphics g) {

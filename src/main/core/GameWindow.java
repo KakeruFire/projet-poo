@@ -1,6 +1,7 @@
 package core;
 
 import Sprite.Avatar;
+import Sprite.Market;
 import Sprite.Collector;
 import Sprite.Factory;
 import Sprite.Machine;
@@ -30,7 +31,6 @@ public class GameWindow {
     private static Button invBtn;
     private static Inventory inv;
     private static boolean isPaused;
-
     private static final int widthScreen = 1920;
     private static final int heightScreen = 830;
 
@@ -42,13 +42,13 @@ public class GameWindow {
         return widthScreen;
     }
 
-    public int heightScreen() {
+    public int getHeightScreen() {
         return heightScreen;
     }
 
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
-        map = new Map(15, 31);
+        this.map = new Map(15, 31, this, avatar);
 
         inv = avatar.getInventory();
         Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
@@ -164,6 +164,8 @@ public class GameWindow {
     }
 
     private void handleMouseClick(MouseEvent e) {
+        int mouseX = e.getX();
+        int mouseY = e.getY();
         int cellX = e.getX() / CellPanel.CELL_SIZE; // Convertir en coordonnées logiques
         int cellY = e.getY() / CellPanel.CELL_SIZE;
 
@@ -173,6 +175,16 @@ public class GameWindow {
                 avatar.interactWithResource(resource, map.getRessources());
                 break;
             }
+        }
+        // Vérification du marché
+        Market market = map.getMarket();
+        if (map.isMarketAdjacent(avatar.getCellX(), avatar.getCellY(), market.getCellX(), market.getCellY())) {
+            market.openMarket();
+            if (market.isMarketOpen()) {
+                market.getMarketUi().handleMouseClick(mouseX, mouseY);
+            }
+        } else {
+            market.closeMarket();
         }
 
         // Vérifier si une machine a été cliquée

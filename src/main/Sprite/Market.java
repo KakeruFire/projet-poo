@@ -1,0 +1,130 @@
+package Sprite;
+
+import java.awt.*;
+import java.util.HashMap;
+import java.util.List;
+
+import javax.swing.JFrame;
+
+import Map.CellPanel;
+import ui.Inventory;
+import ui.MarketUi;
+
+public class Market extends Sprite {
+    private int money; // Somme d'argent du joueur
+    private boolean isOpen; // Indique si le marché est ouvert
+    private Inventory inventory; // Inventaire du joueur (nom de la ressource et quantité)
+    private HashMap<String, Integer> prices; // Prix des ressources, basé sur la rareté ou la complexité
+
+    private Avatar avatar ;
+    private MarketUi marketUi;
+
+    private static String imagePath = "Buildings/Market.png";
+    private static int width = CellPanel.CELL_SIZE * 2;
+    private static int height = CellPanel.CELL_SIZE * 2;
+
+    private int widthScreen ;
+    private int heightScreen ;
+
+    public int getWidthScreen (){
+        return widthScreen; 
+    }
+
+    public int getHeightScreen (){
+        return heightScreen; 
+    }
+
+    public Avatar getAvatar () {
+        return avatar ;
+    }
+
+   public MarketUi getMarketUi(){
+    return marketUi ;
+   }
+
+    public Market(int x, int y, int widthScreen ,int heightScreen, Avatar avatar) {
+        super(imagePath, x, y, width, height);
+        this.avatar = avatar ;
+        this.isOpen = false;
+        this.prices = new HashMap<>();
+        this.inventory = avatar.getInventory() ;
+
+        this.widthScreen = widthScreen ;
+        this.heightScreen = heightScreen ;
+
+        marketUi = new MarketUi(800, 500,inventory,avatar, this);
+
+        // Exemple de prix de ressources
+        prices.put("Wood", 50);
+        prices.put("Stone", 75);
+        prices.put("Iron", 100);
+        prices.put("Machine", 500); // Exemple de machine à acheter
+
+    }
+
+    /*public void sellResource(String resourceName, int quantity, Avatar avatar) {
+        if (inventory.containsKey(resourceName) && inventory.get(resourceName) >= quantity) {
+            int totalPrice = prices.get(resourceName) * quantity;
+            money += totalPrice; // Ajouter l'argent de la vente
+            inventory.put(resourceName, inventory.get(resourceName) - quantity); // Réduire la quantité
+            avatar.addMoney(totalPrice); // Ajouter l'argent à l'avatar
+        }
+    }*/
+
+    /*public void buyResource(String resourceName, int quantity, Avatar avatar) {
+        int totalCost = prices.get(resourceName) * quantity;
+        if (money >= totalCost) {
+            money -= totalCost; // Retirer l'argent du marché
+            inventory.put(resourceName, inventory.getOrDefault(resourceName, 0) + quantity); // Ajouter au marché
+            avatar.removeMoney(totalCost);
+        }
+    }*/
+
+    @Override
+    public void render(Graphics gc) {
+        super.render(gc); // Dessiner l'image de base du marché
+        if (isOpen) {
+            marketUi.paintComponent(gc);
+        }
+    }
+
+    public void toggleMarket() {
+        isOpen = !isOpen; // Basculer l'état du marché (ouvert/fermé)
+    }
+
+    public boolean isMarketOpen() {
+        return isOpen;
+    }
+
+    public void closeMarket (){
+        isOpen = false;
+    }
+
+    public void openMarket(){
+        isOpen = true;
+    }
+
+    public int getMoney() {
+        return money;
+    }
+
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public HashMap<String, Integer> getPrices() {
+        return prices;
+    }
+
+    public void updateGridForMarket(List<List<CellPanel>> grid, int startCellX, int startCellY) {
+        int size = 2; // Taille du marché : 2x2 cellules
+        for (int row = startCellY; row < startCellY + size; row++) {
+            for (int col = startCellX; col < startCellX + size; col++) {
+                if (row < grid.size() && col < grid.get(row).size()) {
+                    CellPanel cell = grid.get(row).get(col);
+                    cell.setMarket(true); // Marque la cellule comme appartenant au marché
+                }
+            }
+        }
+    }
+}
