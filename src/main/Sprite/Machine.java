@@ -5,7 +5,7 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.util.ArrayList;
 
-import Map.Map;
+import Map.GameMap;
 
 public abstract class Machine extends Sprite {
     private String type;
@@ -65,7 +65,7 @@ public abstract class Machine extends Sprite {
         return mouseX >= getX() && mouseX <= getX() + getWidth() && mouseY >= getY() && mouseY <= getY() + getHeight();
     }
 
-    public abstract void update(Map map);
+    public abstract void update(GameMap map);
     
     public void renderInv(Graphics gc){
         if (isInvVisible) {

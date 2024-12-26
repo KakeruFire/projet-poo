@@ -3,7 +3,7 @@ package Sprite;
 import java.awt.Graphics;
 
 import Map.CellPanel;
-import Map.Map;
+import Map.GameMap;
 import ui.Inventory;
 
 public class Collector extends Machine {
@@ -66,7 +66,7 @@ public class Collector extends Machine {
         return false;
     }
 
-    public void checkAndHarvest(Map map) {
+    public void checkAndHarvest(GameMap map) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
                 if (dx == 0 && dy == 0) continue;
@@ -79,7 +79,7 @@ public class Collector extends Machine {
         }
     }
 
-    public void update(Map map){
+    public void update(GameMap map){
         if (!isFull()){
             checkAndHarvest(map);
             lastCollectionTime++;

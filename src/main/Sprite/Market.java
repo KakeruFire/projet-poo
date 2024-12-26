@@ -4,8 +4,6 @@ import java.awt.*;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.swing.JFrame;
-
 import Map.CellPanel;
 import ui.Inventory;
 import ui.MarketUi;

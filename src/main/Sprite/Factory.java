@@ -3,7 +3,7 @@ package Sprite;
 import java.util.ArrayList;
 
 import Map.CellPanel;
-import Map.Map;
+import Map.GameMap;
 import ui.Inventory;
 
 import java.awt.Graphics;
@@ -86,7 +86,7 @@ public class Factory extends Machine{
     }
 
     @Override
-    public void update(Map map){
+    public void update(GameMap map){
         if(timeLeft > 0){
             timeLeft--;
             operate();

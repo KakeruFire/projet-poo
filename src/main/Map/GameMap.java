@@ -10,26 +10,22 @@ import Sprite.ResourceType.Wood;
 import core.GameWindow;
 import Sprite.ResourceType.Fruit;
 
-public class Map { 
+public class GameMap { 
     private List<List<CellPanel>> grid;
     private ArrayList<Machine> machines;
     private ArrayList<Resource> resources; // Liste des ressources sur la carte
     private Market market;
     private int rows;
     private int cols;
-    private boolean walkable ;
-    private Avatar avatar ;
+    private Avatar avatar ; 
 
-    private GameWindow gameWindow ; 
-
-    public Map(int rows, int cols, GameWindow gameWindow, Avatar avatar) {
+    public GameMap(int rows, int cols, GameWindow gameWindow, Avatar avatar) {
         this.avatar = avatar ;
         this.rows = rows;
         this.cols = cols;
         this.grid = new ArrayList<>();
         this.machines = new ArrayList<>(); // Liste des machines sur la carte
         this.resources = new ArrayList<>(); // Liste de resources sur la carte
-        this.gameWindow = gameWindow ;
 
         for (int i = 0; i < rows; i++) {
             List<CellPanel> row = new ArrayList<>();
@@ -248,6 +244,4 @@ public class Map {
     public boolean isValidCell(int x, int y) {
         return x >= 0 && x < cols && y >= 0 && y < rows;
     }
-    
-    
 }

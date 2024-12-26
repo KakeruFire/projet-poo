@@ -7,13 +7,9 @@ import Sprite.Factory;
 import Sprite.Machine;
 import Sprite.Resource;
 import Sprite.ResourceType.Wood;
-import Sprite.Sprite;
 import ui.Inventory; // Pour afficher l'inventaire
 import Map.CellPanel;
-import Map.Map;
-import ui.Button;
-
-import java.util.List;
+import Map.GameMap;
 
 import javax.swing.*;
 
@@ -23,8 +19,6 @@ import java.awt.event.KeyEvent;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.ArrayList;
-
 
 public class GameWindow {
     private JFrame frame;
@@ -32,7 +26,7 @@ public class GameWindow {
     private GameStatePanel statePanel;
 
     private Avatar avatar;
-    private Map map;
+    private GameMap map;
     private KeyHandler keyHandler;
     private static Inventory inv;
     
@@ -53,7 +47,7 @@ public class GameWindow {
     
         public GameWindow(Avatar avatar) {
             this.avatar = avatar;
-            this.map = new Map(15, 31, this, avatar); 
+            this.map = new GameMap(15, 31, this, avatar); 
             this.keyHandler = new KeyHandler();
             this.inv = avatar.getInventory() ; 
             Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
