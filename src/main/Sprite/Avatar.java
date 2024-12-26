@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import core.Direction;
 import ui.Inventory;
 import Map.CellPanel;
+import Map.Map;
 
 public class Avatar extends Sprite{
     private int pixelX, pixelY; // Position en pixels pour animation fluide
@@ -43,7 +44,7 @@ public class Avatar extends Sprite{
     }
 
     // Méthode pour déplacer l'avatar
-    public void move(Direction direction, Map.Map map) {
+    public void move(Direction direction, Map map) {
         int newX = getX();
         int newY = getY();
 
@@ -78,6 +79,30 @@ public class Avatar extends Sprite{
         inventory.addResource(resource);
         // Retirer la ressource de la liste
         resources.remove(resource);
+    }
+
+    public boolean isNextToMachineOrResource(Map map) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (dx == 0 && dy == 0) continue; // Ignore la case centrale
+                
+                int neighborX = getX() + dx;
+                int neighborY = getY() + dy;
+    
+                // Vérifie s'il y a une machine
+                Machine machine = map.getMachineAt(neighborX, neighborY);
+                if (machine != null) {
+                    return true; // Trouvé une machine à proximité
+                }
+    
+                // Vérifie s'il y a une ressource
+                Resource resource = map.getResourceAt(neighborX, neighborY);
+                if (resource != null && resource.isAvailable()) {
+                    return true; // Trouvé une ressource à proximité
+                }
+            }
+        }
+        return false; // Aucun objet pertinent trouvé
     }
     
 

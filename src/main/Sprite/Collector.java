@@ -4,6 +4,7 @@ import java.awt.Graphics;
 
 import Map.CellPanel;
 import Map.Map;
+import core.GameWindow;
 import ui.Inventory;
 
 public class Collector extends Machine {
@@ -29,7 +30,9 @@ public class Collector extends Machine {
     @Override
     public void operate(){
         if (!isFull()){
-            System.out.println("Test");
+            System.out.println("(Récolteuse) Récolte en cours...");
+            checkAndHarvest(GameWindow.getMap());
+
         } else {
             System.out.println("Inventaire plein pour cette Récolteuse.");
         }

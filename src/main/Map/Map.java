@@ -33,9 +33,6 @@ public class Map {
         }
         // Ajout des ressources sur la carte
         spawnResources();
-        for (Resource resource : resources) {
-            spawnCollector(resource, 10);
-        }
     }
 
     public ArrayList<Machine> getMachines() {

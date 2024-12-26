@@ -14,7 +14,6 @@ public class Factory extends Machine{
     private int timeLeft;
     private Resource finalProduct;
     private ArrayList<Resource> requiredResources;
-
     
     private static String imagePath = "Buildings/Factory.png" ;
     private static int width = 40 ;
@@ -89,7 +88,9 @@ public class Factory extends Machine{
     public void update(Map map){
         if(timeLeft > 0){
             timeLeft--;
-            operate();
+            if(timeLeft == 0){
+                System.out.println("Produit Prêt : "+ finalProduct.getName());
+            }
         }
     }
 
