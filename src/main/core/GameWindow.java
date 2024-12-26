@@ -13,6 +13,8 @@ import Map.CellPanel;
 import Map.Map;
 import ui.Button;
 
+import java.util.List;
+
 import javax.swing.*;
 
 import java.awt.*;
@@ -21,6 +23,7 @@ import java.awt.event.KeyEvent;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 
 
 public class GameWindow {
@@ -60,6 +63,7 @@ public class GameWindow {
     
         private void initialize() {
             frame = new JFrame("La ferme en folie");
+            frame.setUndecorated(true); // Désactiver le décorateur natif
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setSize(widthScreen, heightScreen);
             frame.setLayout(new BorderLayout());
@@ -131,6 +135,10 @@ public class GameWindow {
             int mouseY = e.getY();
             int cellX = e.getX() / CellPanel.CELL_SIZE; // Convertir en coordonnées logiques
             int cellY = e.getY() / CellPanel.CELL_SIZE;
+
+            System.out.println("arriver dans moveSouris" + cellX + "  " + cellY);
+
+            handleMouseClickMove(e);
         
             // Vérifier si une ressource a été cliquée
             for (Resource resource : map.getRessources()) {
@@ -143,9 +151,6 @@ public class GameWindow {
         Market market = map.getMarket();
         if (map.isMarketAdjacent(avatar.getCellX(), avatar.getCellY(), market.getCellX(), market.getCellY())) {
             market.openMarket();
-            if (market.isMarketOpen()) {
-                market.getMarketUi().handleMouseClick(mouseX, mouseY);
-            }
         } else {
             market.closeMarket();
         }
@@ -171,6 +176,20 @@ public class GameWindow {
             // Aucune ressource ni machine n'a été trouvée
             System.out.println("Aucun élément interactif trouvé à (" + cellX + ", " + cellY + ").");
         }   
+
+        private void handleMouseClickMove(MouseEvent e) {
+            int cellX = e.getX() / CellPanel.CELL_SIZE;
+            int cellY = e.getY() / CellPanel.CELL_SIZE;
+
+            System.out.println("arrive dans moveAvatar");
+
+            if (map.canWalk(cellX, cellY)) {
+                avatar.setPath(map, cellX, cellY); // Définit le chemin vers la case cliquée
+            } else {
+                System.out.println("La case cliquée (" + cellX + ", " + cellY + ") n'est pas walkable.");
+            }
+        }
+
     
         public void start() {
             Timer timer = new Timer(16, e -> updateGame()); // 60 FPS
@@ -179,6 +198,7 @@ public class GameWindow {
         
         private void updateGame() {
             avatar.update(keyHandler, map); // Passe KeyHandler pour gérer les mouvements
+            avatar.updateAnimation(map); // Mise à jour de l'animation de l'avatar
             for (Machine machine : map.getMachines()) {
                 if (machine instanceof Collector c) {
                     c.update(map);

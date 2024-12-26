@@ -52,7 +52,7 @@ public class Market extends Sprite {
         this.widthScreen = widthScreen ;
         this.heightScreen = heightScreen ;
 
-        marketUi = new MarketUi(800, 500,inventory,avatar, this);
+        marketUi = new MarketUi(avatar, this, inventory.getRessources());
 
         // Exemple de prix de ressources
         prices.put("Wood", 50);
@@ -84,7 +84,7 @@ public class Market extends Sprite {
     public void render(Graphics gc) {
         super.render(gc); // Dessiner l'image de base du marché
         if (isOpen) {
-            marketUi.paintComponent(gc);
+            marketUi.setVisible(true);
         }
     }
 

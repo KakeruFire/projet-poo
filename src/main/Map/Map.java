@@ -66,7 +66,14 @@ public class Map {
     public Market getMarket() {
         return market; // Retourne l'instance du marché
     }
+
+    public int getCols () {
+        return cols; 
+    }
     
+    public int getRows() {
+        return rows;
+    }
     
     // Méthode pour générer des ressources sur la carte
     private void spawnResources() {
@@ -197,6 +204,14 @@ public class Map {
         return null; // Aucun résultat
     }
     
+    // Méthode pour récupérer une cellule à partir de ses coordonnées
+    public CellPanel getCell(int x, int y) {
+        if (isValidCell(x, y)) {
+            return grid.get(y).get(x); // Accès via la grille
+        }
+        return null; // Retourne null si hors des limites
+    }
+    
 
     // Getter pour les ressources (utile pour la gestion des récoltes)
     public ArrayList<Resource> getRessources() {
@@ -229,4 +244,10 @@ public class Map {
         int marketY = market.getCellY();
         return (x >= marketX && x < marketX + 2) && (y >= marketY && y < marketY + 2);
     }
+
+    public boolean isValidCell(int x, int y) {
+        return x >= 0 && x < cols && y >= 0 && y < rows;
+    }
+    
+    
 }
