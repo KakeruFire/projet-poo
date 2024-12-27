@@ -82,7 +82,9 @@ public class MarketUi extends JFrame {
         inventoryButton.addActionListener(e -> cardLayout.show(mainPanel, "Inventory"));
         sellButton.addActionListener(e -> cardLayout.show(mainPanel, "Sell"));
         buyButton.addActionListener(e -> cardLayout.show(mainPanel, "Buy"));
-        closeButton.addActionListener(e -> market.closeMarket());
+        closeButton.addActionListener(e -> {market.closeMarket() ; 
+                                            dispose();
+                                            });
 
         buttonPanel.add(inventoryButton);
         buttonPanel.add(sellButton);

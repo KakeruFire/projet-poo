@@ -146,6 +146,7 @@ public class Market extends Sprite {
 
     public void closeMarket (){
         isOpen = false;
+        System.out.println("market set a "+ isOpen);
     }
 
     public void openMarket(){
