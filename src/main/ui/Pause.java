@@ -1,10 +1,25 @@
 package ui;
 
+import java.util.ArrayList;
+
 import core.GameWindow;
 
 public class Pause {
-    private String imagePath = "buttons/settings_button.png"; // Juste pour tester 
-    Button btnSave = new Button(GameWindow.getWidthscreen() - 10, GameWindow.getHeightscreen() - 5, 40, 30, imagePath);
+    private boolean isPaused;
+    private ArrayList<Button> buttons;
+    private Button btnResume;
+    private Button btnSave;
+    private Button btnQuit;
+    
+    public Pause(){
+        this.isPaused = false;
+        this.buttons = new ArrayList<>();
+
+        int buttonWidth = 200;
+        int buttonHeight = 50;
+        int centerX = GameWindow.getWidthScreen() / 2 - buttonWidth / 2;
+        int centerY = GameWindow.getHeightScreen() / 2;
+    }
 
     // Création du bouton Pause dans la ScoreBar
     /*Button btnPause = new Button(width - btnWidth / 2, 20, btnWidth / 2, 30);

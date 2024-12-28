@@ -38,11 +38,11 @@ public class GameWindow {
     private static final int TARGET_FPS = 60; // Fréquence cible (60 images/s)
     private static final long OPTIMAL_TIME = 1_000_000_000 / TARGET_FPS; // Temps par frame en nanosecondes
 
-    public int getWidthScreen() {
+    public static int getWidthScreen() {
         return widthScreen;
     }
 
-    public int getHeightScreen() {
+    public static int getHeightScreen() {
         return heightScreen;
     }
 
@@ -250,13 +250,5 @@ public class GameWindow {
 
     public static Inventory getInv() {
         return inv;
-    }
-
-    public static boolean isPaused() {
-        return isPaused;
-    }
-
-    public static void setPaused(boolean newIsPaused) {
-        isPaused = newIsPaused;
     }
 }
