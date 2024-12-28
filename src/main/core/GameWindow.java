@@ -9,6 +9,7 @@ import Sprite.Resource;
 import Sprite.ResourceType.Wood;
 import Sprite.Sprite;
 import ui.Inventory; // Pour afficher l'inventaire
+import ui.Pause;
 import Map.CellPanel;
 import Map.Map;
 import ui.Button;
@@ -30,7 +31,7 @@ public class GameWindow {
     private Map map;
     private static Button invBtn;
     private static Inventory inv;
-    private static boolean isPaused;
+    private Pause pauseMenu;
     private static final int widthScreen = 1920;
     private static final int heightScreen = 830;
 
@@ -49,6 +50,7 @@ public class GameWindow {
     public GameWindow(Avatar avatar) {
         this.avatar = avatar;
         this.map = new Map(15, 31, this, avatar);
+        this.pauseMenu = new Pause();
 
         inv = avatar.getInventory();
         Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
@@ -71,6 +73,7 @@ public class GameWindow {
                 if (inv.isVisible()) {
                     inv.render(gc); // Dessiner l'inventaire si c visible
                 }
+                pauseMenu.render(gc); // Affiche le Menu Pause si activé
             }
         };
         gamePanel.setBackground(Color.BLACK);
@@ -82,6 +85,13 @@ public class GameWindow {
                 // Convertir les coordonnées de la souris en cellules
                 int cellX = e.getX() / CellPanel.CELL_SIZE;
                 int cellY = e.getY() / CellPanel.CELL_SIZE;
+
+                // Pour gérer les clics dans le menu pause
+                if (pauseMenu.getIsPaused()){
+                    pauseMenu.handlePauseClick(e);
+                }else{
+                    handleMouseClick(e);
+                }
 
                 // Rechercher une machine à ces coordonnées
                 Machine clickedMachine = map.getMachineAt(cellX, cellY);
@@ -119,12 +129,15 @@ public class GameWindow {
 
         invBtn = new Button(100, statePanel.getHeight(), 120, 30, "Inventaire");
         invBtn.setActionListener(() -> toggleInventory());
+        Button pauseButton = new Button(75, statePanel.getHeight(), 120, 30, "Pause");
+        pauseButton.setActionListener(() -> pauseMenu.setPaused(true));
 
         statePanel.setLayout(new FlowLayout(FlowLayout.LEFT));
         statePanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 invBtn.handleClick(e.getX(), e.getY());
+                pauseButton.handleClick(e.getX(), e.getY());
             }
 
             @Override
@@ -152,6 +165,9 @@ public class GameWindow {
 
     // * Méthodes de handle pour gérer les clics ou les touches du clavier
     private void handleKeyPress(KeyEvent e) {
+        if(pauseMenu.getIsPaused()){
+            return; // Pas d'action si le jeu est en pause
+        }
         switch (e.getKeyCode()) {
             case KeyEvent.VK_UP -> avatar.move(Direction.UP, map);
             case KeyEvent.VK_DOWN -> avatar.move(Direction.DOWN, map);
