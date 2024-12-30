@@ -10,6 +10,7 @@ import core.GameWindow;
 
 public class Pause {
     private boolean isPaused;
+    private Button pauseBtn;
     private ArrayList<Button> buttons;
     private Button btnResume;
     private Button btnSave;
@@ -20,6 +21,8 @@ public class Pause {
         this.buttons = new ArrayList<>();
 
         BufferedImage image = ResourceLoader.loadImage("buttons/pause.png");
+        pauseBtn = new Button(image, 75, GameWindow.getHeightScreen()-20, 65, 70, "");
+        //new Button(100, statePanel.getHeight(), 120, 30, "");
 
         int buttonWidth = 200;
         int buttonHeight = 50;
@@ -62,6 +65,10 @@ public class Pause {
                 button.handleClick(mouseX, mouseY);
             }
         }
+    }
+
+    public Button getPauseBtn() {
+        return pauseBtn;
     }
 
     public boolean getIsPaused(){

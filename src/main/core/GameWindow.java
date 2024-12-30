@@ -6,6 +6,7 @@ import Sprite.Collector;
 import Sprite.Factory;
 import Sprite.Machine;
 import Sprite.Resource;
+import Sprite.Sprite;
 import Sprite.ResourceType.Wood;
 import ui.Inventory; // Pour afficher l'inventaire
 import ui.Pause;
@@ -21,16 +22,19 @@ import java.awt.event.KeyEvent;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 
 public class GameWindow {
     private JFrame frame;
     private JPanel gamePanel;
-    private GameStatePanel statePanel;
+    private static GameStatePanel statePanel;
     private Avatar avatar;
     private Map map;
     private static Button invBtn;
     private static Inventory inv;
-    private Pause pauseMenu;
+    private static Pause pauseMenu;
+    private static Button pauseBtn;
+    private ArrayList<Sprite> sprites;
     private static final int widthScreen = 1920;
     private static final int heightScreen = 830;
 
@@ -73,7 +77,9 @@ public class GameWindow {
                 if (inv.isVisible()) {
                     inv.render(gc); // Dessiner l'inventaire si c visible
                 }
-                pauseMenu.render(gc); // Affiche le Menu Pause si activé
+                if (pauseMenu.getIsPaused()){
+                    pauseMenu.render(gc); // Affiche le Menu Pause si activé
+                }
             }
         };
         gamePanel.setBackground(Color.BLACK);
@@ -120,7 +126,13 @@ public class GameWindow {
         });
 
         // Panel d'état du jeu (barres de vie, mana, etc.)
-        statePanel = new GameStatePanel(avatar);
+        statePanel = new GameStatePanel(avatar) {
+            @Override
+            protected void paintComponent(Graphics gc){
+                super.paintComponent(gc);
+                pauseMenu.getPauseBtn().render(gc);
+            }
+        };
 
         gamePanel.addMouseListener(new MouseAdapter() {
             @Override
@@ -139,15 +151,15 @@ public class GameWindow {
 
         invBtn = new Button(100, statePanel.getHeight(), 120, 30, "Inventaire");
         invBtn.setActionListener(() -> toggleInventory());
-        Button pauseButton = new Button(75, statePanel.getHeight(), 120, 30, "Pause");
-        pauseButton.setActionListener(() -> pauseMenu.setPaused(true));
+        pauseBtn = pauseMenu.getPauseBtn();
+        pauseBtn.setActionListener(() -> togglePause());
 
         statePanel.setLayout(new FlowLayout(FlowLayout.LEFT));
         statePanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 invBtn.handleClick(e.getX(), e.getY());
-                pauseButton.handleClick(e.getX(), e.getY());
+                pauseBtn.handleClick(e.getX(), e.getY());
             }
 
             @Override
@@ -169,6 +181,12 @@ public class GameWindow {
      */
     private void toggleInventory() {
         inv.toggleVisibility();
+        gamePanel.repaint();
+        statePanel.repaint();
+    }
+
+    private void togglePause(){
+        pauseMenu.setPaused(true);
         gamePanel.repaint();
         statePanel.repaint();
     }
@@ -237,7 +255,7 @@ public class GameWindow {
 
     private void resizeGameComponents(Dimension newSize) {
         int newCellSize = Math.min(newSize.width / map.getCols(), newSize.height / map.getRows());
-        CellPanel.setCellSize(newCellSize); // Hypothèse : une méthode statique pour ajuster la taille des cellules
+        CellPanel.setCellSize(newCellSize, sprites); // Hypothèse : une méthode statique pour ajuster la taille des cellules
         gamePanel.repaint(); // Repeindre après redimensionnement
     }
 
@@ -282,5 +300,9 @@ public class GameWindow {
 
     public static Inventory getInv() {
         return inv;
+    }
+
+    public static GameStatePanel getStatePanel() {
+        return statePanel;
     }
 }
