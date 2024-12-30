@@ -4,7 +4,6 @@ import java.awt.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import Map.CellPanel;
 import ui.Inventory;
@@ -52,7 +51,7 @@ public class Market extends Sprite {
         this.widthScreen = widthScreen ;
         this.heightScreen = heightScreen ;
 
-        marketUi = new MarketUi(avatar, this, inventory.getRessources());
+        marketUi = new MarketUi(avatar, this, inventory.getResources());
 
         // Exemple de prix de ressources
         prices.put("Wood", 50);
@@ -75,7 +74,7 @@ public class Market extends Sprite {
         Resource marketResource = null;
     
         // Parcourir l'inventaire du marché pour trouver la ressource
-        for (Resource res : inventory.getRessources()) {
+        for (Resource res : inventory.getResources()) {
             if (res.getName().equals(resourceName)) {
                 marketResource = res;
                 break;
@@ -179,7 +178,7 @@ public class Market extends Sprite {
 
     public Map<String, Integer> getAvailableResources() {
         Map<String, Integer> availableResources = new HashMap<>();
-        for (Resource res : inventory.getRessources()) {
+        for (Resource res : inventory.getResources()) {
             if (res.getNumber() > 0) {
                 availableResources.put(res.getName(), res.getNumber());
             }

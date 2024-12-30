@@ -9,6 +9,7 @@ import java.util.Queue;
 import core.Direction;
 import core.KeyHandler;
 import ui.Inventory;
+import ui.MachineSettingsUi;
 import ui.ResourceLoader;
 import Map.CellPanel;
 import Map.GameMap;
@@ -318,6 +319,57 @@ public int getCellFromPixelX(int pixelX) {
 
 public int getPixelFromCellY(int cellY) {
     return cellY * CellPanel.CELL_SIZE;
+}
+
+public boolean placeMachine(GameMap map, Collector collector, int targetCellX, int targetCellY) {
+    // Vérifier que la case cible est vide
+    if (!map.isCellEmpty(targetCellX, targetCellY)) {
+        System.out.println("La case cible n'est pas vide.");
+        return false;
+    }
+
+    // Vérifier que la case cible est adjacente à une case contenant une ressource
+    boolean adjacentToResource = map.isAdjacentToResource(targetCellX, targetCellY);
+    if (!adjacentToResource) {
+        System.out.println("La case cible n'est pas adjacente à une ressource.");
+        return false;
+    }
+
+    // Ajouter la machine à la case cible
+    map.addMachine(targetCellX, targetCellY, collector);
+
+    // Ouvrir l'écran de réglage pour configurer la machine
+    collector.openConfigurationUI();
+
+    System.out.println("Machine placée et configurée avec succès.");
+    return true;
+}
+
+public boolean removeMachineFromInventory(String machineType) {
+    if (inventory.hasMachine(machineType)) {
+        inventory.removeMachine(machineType);
+        return true;
+    } else {
+        System.out.println("Aucune machine de type " + machineType + " dans l'inventaire.");
+        return false;
+    }
+} 
+
+public boolean placeMachineFromInventory(GameMap map, String machineType, int targetCellX, int targetCellY) {
+    if (!removeMachineFromInventory(machineType)) {
+        System.out.println("La machine " + machineType + " n'est pas disponible dans l'inventaire.");
+        return false;
+    }
+
+    Machine machine = new Machine(machineType); // Crée une machine (assurez-vous que ce constructeur existe)
+    if (placeMachine(map, machine, targetCellX, targetCellY)) {
+        System.out.println("La machine " + machineType + " a été placée.");
+        return true;
+    }
+
+    System.out.println("Le placement de la machine " + machineType + " a échoué.");
+    inventory.addMachine(machine); // Si échec, rendre la machine
+    return false;
 }
 
 }

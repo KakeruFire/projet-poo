@@ -8,6 +8,8 @@ import Sprite.Machine;
 import Sprite.Resource;
 import Sprite.ResourceType.Wood;
 import ui.Inventory; // Pour afficher l'inventaire
+import ui.MachinePlacementUi;
+import ui.MachineSettingsUi;
 import Map.CellPanel;
 import Map.GameMap;
 
@@ -29,6 +31,9 @@ public class GameWindow {
     private GameMap map;
     private KeyHandler keyHandler;
     private static Inventory inv;
+        
+    private MachinePlacementUi placementUi;
+    private MachineSettingsUi settingsUi;
     
     private static final int widthScreen = 1920 ;
     private static final int heightScreen = 830 ;
@@ -49,7 +54,8 @@ public class GameWindow {
             this.avatar = avatar;
             this.map = new GameMap(15, 31, this, avatar); 
             this.keyHandler = new KeyHandler();
-            this.inv = avatar.getInventory() ; 
+            this.inv = avatar.getInventory() ;
+            this.placementUi = new MachinePlacementUi(); 
             Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
             map.spawnCollector(woodResource, 10); // Ajoute un collecteur sur la carte
             initialize();
@@ -71,7 +77,7 @@ public class GameWindow {
                     super.paintComponent(gc);
                     map.render(gc, avatar);
                     if (inv.isVisible()){
-                        inv.render(gc); // Dessiner l'inventaire si c visible
+                        inv.renderContent(); // Dessiner l'inventaire si c visible
                     }
                 }
             };
@@ -156,7 +162,6 @@ public class GameWindow {
                     if (machine instanceof Collector collector) {
                         System.out.println("Action sur un Collector.");
                         collector.operate(); // Opérer la récolte
-                        collector.transferAllTo(inv, collector.getResourceType()); // Transfert au joueur
                     } else if (machine instanceof Factory factory) {
                         System.out.println("Action sur une Factory.");
                         factory.operate(); // Démarrer la production

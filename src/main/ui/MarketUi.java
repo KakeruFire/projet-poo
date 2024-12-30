@@ -3,6 +3,7 @@ package ui;
 import Sprite.Avatar;
 import Sprite.Market;
 import Sprite.Resource;
+import Sprite.Collector;
 
 import javax.swing.*;
 import java.awt.*;
@@ -111,7 +112,7 @@ public class MarketUi extends JFrame {
         JPanel gridPanel = new JPanel();
         gridPanel.setLayout(new GridLayout(0, 4, 10, 10)); // 4 colonnes, espaces plus significatifs
     
-        for (Resource resource : inventory.getRessources()) {
+        for (Resource resource : inventory.getResources()) {
             JPanel resourcePanel = new JPanel();
             resourcePanel.setLayout(new BorderLayout());
             resourcePanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
@@ -175,13 +176,14 @@ public class MarketUi extends JFrame {
         JPanel panel = new JPanel();
         panel.setLayout(new BorderLayout());
     
-        JLabel titleLabel = new JLabel("Buy Resources", SwingConstants.CENTER);
+        JLabel titleLabel = new JLabel("Buy Items", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
         panel.add(titleLabel, BorderLayout.NORTH);
     
         JPanel gridPanel = new JPanel();
         gridPanel.setLayout(new GridLayout(0, 4, 5, 5)); // 4 colonnes avec marges réduites
     
+        // Ajouter les ressources disponibles à l'achat
         for (Resource resource : resources) {
             JPanel resourcePanel = new JPanel();
             resourcePanel.setLayout(new BorderLayout());
@@ -209,16 +211,53 @@ public class MarketUi extends JFrame {
                     JOptionPane.showMessageDialog(this, "Not enough money!");
                 }
             });
-            
-            resourcePanel.add(buyButton, BorderLayout.SOUTH);
     
+            resourcePanel.add(buyButton, BorderLayout.SOUTH);
             gridPanel.add(resourcePanel);
         }
     
+        // Ajouter une option pour acheter une récolteuse
+        JPanel collectorPanel = new JPanel();
+        collectorPanel.setLayout(new BorderLayout());
+        collectorPanel.setPreferredSize(new Dimension(100, 120)); // Taille compacte des cellules
+    
+        JLabel collectorImageLabel = new JLabel(new ImageIcon("path/to/collector/image.png")); // Remplacer par l'image réelle
+        collectorImageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        collectorPanel.add(collectorImageLabel, BorderLayout.CENTER);
+    
+        JLabel collectorNameLabel = new JLabel("Collector", SwingConstants.CENTER);
+        collectorPanel.add(collectorNameLabel, BorderLayout.NORTH);
+    
+        JButton collectorBuyButton = new JButton("Buy");
+        collectorBuyButton.addActionListener(e -> {
+            int collectorPrice = 50; // Définir le prix de la récolteuse
+            if (money >= collectorPrice) {
+                if (!inventory.isFull()) {
+                    money -= collectorPrice;
+                    updateMoney(money);
+    
+                    // Ajouter une nouvelle récolteuse à l'inventaire
+                    Collector collector = new Collector(null, 10, 0, 0); // Ajuster les paramètres si nécessaire
+                    inventory.addMachine(collector);
+    
+                    JOptionPane.showMessageDialog(this, "You bought a Collector!");
+                } else {
+                    JOptionPane.showMessageDialog(this, "Your inventory is full!");
+                }
+            } else {
+                JOptionPane.showMessageDialog(this, "Not enough money!");
+            }
+        });
+    
+        collectorPanel.add(collectorBuyButton, BorderLayout.SOUTH);
+        gridPanel.add(collectorPanel);
+    
+        // Ajouter une barre de défilement pour le panneau des achats
         JScrollPane scrollPane = new JScrollPane(gridPanel);
         scrollPane.setPreferredSize(new Dimension(600, 400)); // Taille fixe de la grille
         panel.add(scrollPane, BorderLayout.CENTER);
     
         return panel;
-    }    
+    }
+        
 }

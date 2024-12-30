@@ -2,12 +2,17 @@ package Map;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+
+import Sprite.Collector;
+import Sprite.Resource;
 import ui.ResourceLoader;
 
 public class CellPanel {
     public static final int CELL_SIZE = 49 ;
     private int x;
     private int y;
+    private Resource resource; // La ressource associée à cette cellule
+    private Collector collector; // La machine associée à cette cellule
     private boolean walkable;
     private boolean isMarket = false;
 
@@ -47,6 +52,43 @@ public class CellPanel {
     public void setMarket(boolean isMarket) {
         this.walkable = false ;
         this.isMarket = isMarket;
+    }
+
+     // Associer une ressource à la cellule
+    public void setResource(Resource resource) {
+        this.resource = resource;
+    }
+
+    // Vérifier si la cellule contient une ressource
+    public boolean containsResource() {
+        return resource != null;
+    }
+
+    // Récupérer la ressource de la cellule
+    public Resource getResource() {
+        return resource;
+    }
+
+    // Associer une machine à la cellule
+    public void setMachine(Collector collector) {
+        this.collector = collector;
+        this.walkable = false; // Rendre la cellule non accessible
+    }
+
+    // Vérifier si une machine est installée
+    public boolean hasMachine() {
+        return collector != null;
+    }
+
+    // Supprimer la machine de la cellule
+    public void removeMachine() {
+        this.collector = null;
+        this.walkable = true; // Rendre la cellule à nouveau accessible
+    }
+
+    // Récupérer la machine installée
+    public Collector getMachine() {
+        return collector;
     }
 
     public void render(Graphics g) {

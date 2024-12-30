@@ -7,6 +7,7 @@ import java.util.List;
 
 import Sprite.* ;
 import Sprite.ResourceType.Wood;
+import core.Direction;
 import core.GameWindow;
 import Sprite.ResourceType.Fruit;
 
@@ -156,24 +157,15 @@ public class GameMap {
                 cell.render(gc);
             }
         }
-    
-        // Dessiner les machines (collecteurs)
-        for (Machine machine : machines) {
-            machine.render(gc);
-            machine.renderInv(gc); // Dessin de l'inventaire si visible
-        }
-    
 
         for (Resource ressource : resources) {
             ressource.render(gc);
         }
 
-        // Dessiner le marché
         if (market != null) {
             market.render(gc);
         }
 
-        // Dessiner le héros
         hero.render(gc);
     }
 
@@ -244,4 +236,20 @@ public class GameMap {
     public boolean isValidCell(int x, int y) {
         return x >= 0 && x < cols && y >= 0 && y < rows;
     }
+
+    public boolean isAdjacentToResource(int cellX, int cellY) {
+    for (Direction direction : Direction.values()) {
+        int neighborX = cellX + direction.getDeltaX();
+        int neighborY = cellY + direction.getDeltaY();
+
+        if (isValidCell(neighborX, neighborY) && getCell(neighborX, neighborY).containsResource()) {
+            return true;
+        }
+    }
+    return false;
+}
+public void addMachine(int cellX, int cellY, Collector collector) {
+    getCell(cellX, cellY).setMachine(collector);
+}
+    
 }
