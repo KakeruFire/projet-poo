@@ -4,6 +4,7 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
 import Map.CellPanel ;
+import ui.ResourceLoader;
 
 public abstract class Resource extends Sprite {
     private String name;           // Nom de la ressource (ex: "Wood", "Stone")
@@ -14,6 +15,9 @@ public abstract class Resource extends Sprite {
     private boolean isHarvesting;  // Indique si une récolte laborieuse est en cours
     private long harvestingStartTime; // Temps de début de la récolte laborieuse
     private int number; // Nombre limite de ressource à un endroit
+
+    private BufferedImage resizedImage; // Image redimensionnée
+
     private int price ;
     private static final int width = 35 ;
     private static final int height = 35 ;
@@ -154,5 +158,14 @@ public abstract class Resource extends Sprite {
         number += quantity;
     }
     
-    
+    public void initializeResizedImage(int targetWidth, int targetHeight) {
+        if (resizedImage == null && getImage() != null) {
+            resizedImage = ResourceLoader.resizeImage(getImage(), targetWidth, targetHeight);
+        }
+    }
+
+    public BufferedImage getResizedImage() {
+        return resizedImage;
+    }
+
 }

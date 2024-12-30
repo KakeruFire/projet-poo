@@ -21,11 +21,14 @@ public class Inventory extends JPanel {
     private ArrayList<Resource> resources; // Liste des ressources dans l'inventaire
     private Map<String, Integer> machines; // Map des machines par type et quantité
     private List<Machine> machineList; // Liste des machines
+    private List<JPanel> resourcePanels; // Panneaux réutilisables pour les ressources
+    private List<JPanel> machinePanels; // Panneaux réutilisables pour les machines
     private int capacity; // Capacité maximale de l'inventaire
     private JScrollPane scrollPane; // Panneau de défilement pour les contenus
     private JPanel contentPanel; // Panel pour afficher le contenu
     private static BufferedImage inventoryImage = ResourceLoader.loadImage("buttons/inventory.png");
     private Button invBtn; // Bouton pour ouvrir/fermer l'inventaire
+    private boolean needsUpdate; // Indique si une mise à jour est nécessaire
 
     /**
      * Constructeur de la classe Inventory.
@@ -34,7 +37,10 @@ public class Inventory extends JPanel {
         resources = new ArrayList<>();
         machines = new HashMap<>();
         machineList = new ArrayList<>();
+        resourcePanels = new ArrayList<>();
+        machinePanels = new ArrayList<>();
         capacity = 10;
+        needsUpdate = false;
 
         // Initialisation du JFrame pour l'inventaire
         inventoryFrame = new JFrame("Inventaire");
@@ -82,15 +88,16 @@ public class Inventory extends JPanel {
      * @param resource La ressource à ajouter.
      */
     public void addResource(Resource resource) {
+        resource.initializeResizedImage(80, 80); // Redimensionne une fois à 80x80
         for (Resource res : resources) {
             if (res.getName().equals(resource.getName())) {
                 res.increaseNumber(1);
-                renderContent();
+                markNeedsUpdate();
                 return;
             }
         }
         resources.add(resource);
-        renderContent();
+        markNeedsUpdate();
     }
 
     /**
@@ -103,7 +110,7 @@ public class Inventory extends JPanel {
             String machineType = machine.getClass().getSimpleName();
             machines.put(machineType, machines.getOrDefault(machineType, 0) + 1);
             machineList.add(machine);
-            renderContent();
+            markNeedsUpdate();
         }
     }
 
@@ -111,6 +118,11 @@ public class Inventory extends JPanel {
      * Met à jour le contenu affiché dans le panneau.
      */
     public void renderContent() {
+        if (!needsUpdate) {
+            return;
+        }
+        needsUpdate = false;
+
         contentPanel.removeAll();
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
@@ -118,27 +130,45 @@ public class Inventory extends JPanel {
         gbc.gridy = 0;
 
         // Affichage des ressources
+        int panelIndex = 0;
         for (Resource resource : resources) {
-            JPanel resourcePanel = createResourcePanel(resource);
-            contentPanel.add(resourcePanel, gbc);
+            JPanel panel;
+            if (panelIndex < resourcePanels.size()) {
+                panel = resourcePanels.get(panelIndex);
+                updateResourcePanel(panel, resource);
+            } else {
+                panel = createResourcePanel(resource);
+                resourcePanels.add(panel);
+            }
+            contentPanel.add(panel, gbc);
             gbc.gridx++;
-            if (gbc.gridx >= 4) { // 4 colonnes maximum
+            if (gbc.gridx >= 4) {
                 gbc.gridx = 0;
                 gbc.gridy++;
             }
+            panelIndex++;
         }
 
         // Affichage des machines
         gbc.gridx = 0;
         gbc.gridy++;
+        panelIndex = 0;
         for (Machine machine : machineList) {
-            JPanel machinePanel = createMachinePanel(machine);
-            contentPanel.add(machinePanel, gbc);
+            JPanel panel;
+            if (panelIndex < machinePanels.size()) {
+                panel = machinePanels.get(panelIndex);
+                updateMachinePanel(panel, machine);
+            } else {
+                panel = createMachinePanel(machine);
+                machinePanels.add(panel);
+            }
+            contentPanel.add(panel, gbc);
             gbc.gridx++;
-            if (gbc.gridx >= 4) { // 4 colonnes maximum
+            if (gbc.gridx >= 4) {
                 gbc.gridx = 0;
                 gbc.gridy++;
             }
+            panelIndex++;
         }
 
         contentPanel.revalidate();
@@ -147,52 +177,79 @@ public class Inventory extends JPanel {
 
     /**
      * Crée un panneau Swing pour une ressource.
-     * 
-     * @param resource La ressource à afficher.
-     * @return Un JPanel représentant la ressource.
      */
     private JPanel createResourcePanel(Resource resource) {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
+        JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(100, 120));
         panel.setBackground(new Color(70, 70, 70));
         panel.setBorder(BorderFactory.createLineBorder(Color.WHITE, 1));
 
-        JLabel imageLabel = new JLabel(new ImageIcon(resource.getImage()));
         JLabel quantityLabel = new JLabel("Quantité: " + resource.getNumber(), JLabel.CENTER);
         quantityLabel.setForeground(Color.WHITE);
+        JLabel imageLabel = new JLabel(new ImageIcon(resource.getResizedImage()));
         JLabel nameLabel = new JLabel(resource.getName(), JLabel.CENTER);
         nameLabel.setForeground(Color.WHITE);
 
-        panel.add(quantityLabel, BorderLayout.NORTH); // Quantité au-dessus de l'icône
+        panel.add(quantityLabel, BorderLayout.NORTH);
         panel.add(imageLabel, BorderLayout.CENTER);
         panel.add(nameLabel, BorderLayout.SOUTH);
+
         return panel;
     }
 
     /**
+     * Met à jour un panneau existant pour une ressource.
+     */
+    private void updateResourcePanel(JPanel panel, Resource resource) {
+        JLabel quantityLabel = (JLabel) panel.getComponent(0);
+        JLabel imageLabel = (JLabel) panel.getComponent(1);
+        JLabel nameLabel = (JLabel) panel.getComponent(2);
+
+        quantityLabel.setText("Quantité: " + resource.getNumber());
+        imageLabel.setIcon(new ImageIcon(resource.getResizedImage()));
+        nameLabel.setText(resource.getName());
+    }
+
+    /**
      * Crée un panneau Swing pour une machine.
-     * 
-     * @param machine La machine à afficher.
-     * @return Un JPanel représentant la machine.
      */
     private JPanel createMachinePanel(Machine machine) {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
+        JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(100, 120));
         panel.setBackground(new Color(70, 70, 70));
         panel.setBorder(BorderFactory.createLineBorder(Color.WHITE, 1));
 
+        JLabel quantityLabel = new JLabel("Quantité: " + machines.get(machine.getClass().getSimpleName()), JLabel.CENTER);
+        quantityLabel.setForeground(Color.WHITE);
         JLabel imageLabel = new JLabel(new ImageIcon(machine.getImage()));
         JLabel typeLabel = new JLabel(machine.getClass().getSimpleName(), JLabel.CENTER);
         typeLabel.setForeground(Color.WHITE);
-        JLabel quantityLabel = new JLabel("Quantité: " + machines.getOrDefault(machine.getClass().getSimpleName(), 0), JLabel.CENTER);
-        quantityLabel.setForeground(Color.WHITE);
 
-        panel.add(quantityLabel, BorderLayout.NORTH); // Quantité au-dessus de l'icône
+        panel.add(quantityLabel, BorderLayout.NORTH);
         panel.add(imageLabel, BorderLayout.CENTER);
         panel.add(typeLabel, BorderLayout.SOUTH);
+
         return panel;
+    }
+
+    /**
+     * Met à jour un panneau existant pour une machine.
+     */
+    private void updateMachinePanel(JPanel panel, Machine machine) {
+        JLabel quantityLabel = (JLabel) panel.getComponent(0);
+        JLabel imageLabel = (JLabel) panel.getComponent(1);
+        JLabel typeLabel = (JLabel) panel.getComponent(2);
+
+        quantityLabel.setText("Quantité: " + machines.get(machine.getClass().getSimpleName()));
+        imageLabel.setIcon(new ImageIcon(machine.getImage()));
+        typeLabel.setText(machine.getClass().getSimpleName());
+    }
+
+    /**
+     * Indique qu'une mise à jour est nécessaire.
+     */
+    public void markNeedsUpdate() {
+        needsUpdate = true;
     }
 
     /**
@@ -202,8 +259,17 @@ public class Inventory extends JPanel {
         if (inventoryFrame.isVisible()) {
             inventoryFrame.setVisible(false);
         } else {
-            renderContent(); // Mise à jour du contenu avant d'ouvrir
+            renderContent();
             inventoryFrame.setVisible(true);
         }
+    }
+
+    public boolean hasMachine(String machineType) {
+        for (Machine machine : machineList) {
+            if (machine.getType() == machineType){
+                return true ;
+            }
+        }
+        return false ;
     }
 }

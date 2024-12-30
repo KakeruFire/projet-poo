@@ -361,7 +361,10 @@ public boolean placeMachineFromInventory(GameMap map, String machineType, int ta
         return false;
     }
 
-    Machine machine = new Machine(machineType); // Crée une machine (assurez-vous que ce constructeur existe)
+    if (machineType == "Collector"){
+        Machine newCollMachine = new Collector(null, 10, targetCellX, targetCellY) ;
+        };
+    }
     if (placeMachine(map, machine, targetCellX, targetCellY)) {
         System.out.println("La machine " + machineType + " a été placée.");
         return true;

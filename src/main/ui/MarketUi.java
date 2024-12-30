@@ -113,38 +113,39 @@ public class MarketUi extends JFrame {
         gridPanel.setLayout(new GridLayout(0, 4, 10, 10)); // 4 colonnes, espaces plus significatifs
     
         for (Resource resource : inventory.getResources()) {
+            resource.initializeResizedImage(80, 80); // Ajout du redimensionnement
             JPanel resourcePanel = new JPanel();
             resourcePanel.setLayout(new BorderLayout());
             resourcePanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-    
-            // Image redimensionnée
-            Image scaledImage = resource.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
-            JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
+        
+            // Crée une nouvelle étiquette pour l'image
+            JLabel imageLabel = new JLabel(new ImageIcon(resource.getResizedImage()));
             imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-    
+        
             // Nom de la ressource
             JLabel nameLabel = new JLabel(resource.getName(), SwingConstants.CENTER);
             nameLabel.setFont(new Font("Arial", Font.PLAIN, 14));
-    
+        
             // Quantité et rareté
             JPanel infoPanel = new JPanel();
-            infoPanel.setLayout(new GridLayout(2, 1)); // Une ligne pour la quantité, une pour la rareté
+            infoPanel.setLayout(new GridLayout(2, 1));
             JLabel quantityLabel = new JLabel("Qty: " + resource.getNumber(), SwingConstants.CENTER);
             quantityLabel.setFont(new Font("Arial", Font.PLAIN, 12));
             JLabel rarityLabel = new JLabel("Rarity: " + resource.getRarity(), SwingConstants.CENTER);
             rarityLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-    
+        
             infoPanel.add(quantityLabel);
             infoPanel.add(rarityLabel);
-    
+        
             // Ajouter les composants au panneau de la ressource
             resourcePanel.add(imageLabel, BorderLayout.CENTER);
             resourcePanel.add(nameLabel, BorderLayout.NORTH);
             resourcePanel.add(infoPanel, BorderLayout.SOUTH);
-    
+        
             // Ajouter au panneau de la grille
             gridPanel.add(resourcePanel);
         }
+        
     
         // Ajout d'une barre de défilement
         JScrollPane scrollPane = new JScrollPane(gridPanel);
@@ -185,11 +186,12 @@ public class MarketUi extends JFrame {
     
         // Ajouter les ressources disponibles à l'achat
         for (Resource resource : resources) {
+            resource.initializeResizedImage(80, 80); // Ajout du redimensionnement
             JPanel resourcePanel = new JPanel();
             resourcePanel.setLayout(new BorderLayout());
             resourcePanel.setPreferredSize(new Dimension(100, 120)); // Taille compacte des cellules
     
-            JLabel imageLabel = new JLabel(new ImageIcon(resource.getImage()));
+            JLabel imageLabel = new JLabel(new ImageIcon(resource.getResizedImage()));
             imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
             resourcePanel.add(imageLabel, BorderLayout.CENTER);
     
