@@ -7,7 +7,6 @@ import Sprite.Factory;
 import Sprite.Machine;
 import Sprite.Resource;
 import Sprite.ResourceType.Wood;
-import Sprite.Sprite;
 import ui.Inventory; // Pour afficher l'inventaire
 import ui.Pause;
 import Map.CellPanel;
@@ -63,6 +62,7 @@ public class GameWindow {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(widthScreen, heightScreen);
         frame.setLayout(new BorderLayout());
+        frame.setResizable(true); // Permet le redimensionnement manuel de la fenêtre
 
         // Panel principal pour la carte
         gamePanel = new JPanel() {
@@ -78,6 +78,16 @@ public class GameWindow {
         };
         gamePanel.setBackground(Color.BLACK);
         frame.add(gamePanel, BorderLayout.CENTER);
+
+        // Gérer les événements de redimensionnement de la fenêtre
+        frame.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                // Réaction lors du redimensionnement
+                Dimension newSize = frame.getContentPane().getSize();
+                resizeGameComponents(newSize);
+            }
+        });
 
         gamePanel.addMouseListener(new MouseAdapter() {
             @Override
@@ -223,6 +233,12 @@ public class GameWindow {
 
         // Aucune ressource ni machine n'a été trouvée
         System.out.println("Aucun élément interactif trouvé à (" + cellX + ", " + cellY + ").");
+    }
+
+    private void resizeGameComponents(Dimension newSize) {
+        int newCellSize = Math.min(newSize.width / map.getCols(), newSize.height / map.getRows());
+        CellPanel.setCellSize(newCellSize); // Hypothèse : une méthode statique pour ajuster la taille des cellules
+        gamePanel.repaint(); // Repeindre après redimensionnement
     }
 
     public void start() {

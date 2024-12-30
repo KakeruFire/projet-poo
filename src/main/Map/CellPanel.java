@@ -2,10 +2,12 @@ package Map;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+
+import Sprite.Sprite;
 import ui.ResourceLoader;
 
 public class CellPanel {
-    public static final int CELL_SIZE = 49 ;
+    public static int CELL_SIZE = 49 ;
     private int x;
     private int y;
     private boolean walkable;
@@ -34,6 +36,16 @@ public class CellPanel {
 
     public static int getCellSize() {
         return CELL_SIZE;
+    }
+
+    public static void setCellSize(int newSize, java.util.List<Sprite> sprites) {
+        if (newSize > 0) { // Ensure the size is valid
+            CELL_SIZE = newSize;
+        }
+        // Redimensionner toutes les images des sprites
+        for (Sprite sprite : sprites) {
+            sprite.updateSize();
+        }
     }
 
     public void setWalkable(boolean walk) {

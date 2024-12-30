@@ -17,6 +17,7 @@ import ui.ResourceLoader;
 
 public class Sprite {
     private BufferedImage image; 
+    private BufferedImage resizedImage;
     private int x; 
     private int y; 
     private int width; 
@@ -57,6 +58,7 @@ public class Sprite {
         if (this.image == null) {
             throw new IllegalArgumentException("Erreur : Impossible de charger l'image depuis " + imagePath);
         }
+        this.resizedImage = resizeImage(image, CellPanel.CELL_SIZE, CellPanel.CELL_SIZE);
     }
 
     // * Getters et setters pour position et dimensions
@@ -159,8 +161,32 @@ public class Sprite {
      */
     public void render(Graphics gc) {
         if (image != null) {
-            gc.drawImage(image, x, y, width, height, null);
+            gc.drawImage(resizedImage, x, y, CellPanel.CELL_SIZE, CellPanel.CELL_SIZE, null);
         }
+    }
+
+    /**
+     * Méthode utilitaire pour redimensionner une image.
+     * @param originalImage L'image d'origine.
+     * @param width         La largeur cible.
+     * @param height        La hauteur cible.
+     * @return L'image redimensionnée.
+     */
+    public BufferedImage resizeImage(BufferedImage originalImage, int width, int height) {
+        if (originalImage == null) return null;
+
+        BufferedImage resized = new BufferedImage(width, height, originalImage.getType());
+        Graphics2D g2d = resized.createGraphics();
+        g2d.drawImage(originalImage, 0, 0, width, height, null);
+        g2d.dispose();
+        return resized;
+    }
+
+    /**
+     * Méthode appelée pour redimensionner l'image du sprite lorsque `CELL_SIZE` change.
+     */
+    public void updateSize() {
+        this.resizedImage = resizeImage(image, CellPanel.CELL_SIZE, CellPanel.CELL_SIZE);
     }
 
     /** Méthode pour déplacer le sprite.

@@ -21,6 +21,7 @@ public class Menu extends JPanel {
     private List<Button> buttons = new ArrayList<>();
     private Consumer<String> menuAction;
 
+    private JFrame frame;
     private Button newGameButton;
     private Button continueButton;
     private Button settingsButton;
@@ -37,7 +38,7 @@ public class Menu extends JPanel {
         this.menuAction = menuAction;
 
         // Configuration de la fenêtre
-        JFrame frame = new JFrame("Menu Principal");
+        frame = new JFrame("Menu Principal");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(800, 500);
         frame.setLocationRelativeTo(null);
@@ -113,6 +114,10 @@ public class Menu extends JPanel {
             if (button.isClicked(mouseX, mouseY)) {
                 if (menuAction != null) {
                     menuAction.accept(button.getText());
+                }
+                // Fermez la fenêtre pour les actions spécifiques
+                if (button.getText().equals("New Game") || button.getText().equals("Continue")) {
+                    frame.dispose(); // Fermer la fenêtre
                 }
             }
         }

@@ -66,7 +66,26 @@ public class Map {
     public Market getMarket() {
         return market; // Retourne l'instance du marché
     }
-    
+
+    public int getCols() {
+        return cols;
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
+    public Avatar getAvatar() {
+        return avatar;
+    }
+
+    public GameWindow getGameWindow() {
+        return gameWindow;
+    }
+
+    public List<List<CellPanel>> getGrid() {
+        return grid;
+    }
     
     // Méthode pour générer des ressources sur la carte
     private void spawnResources() {
