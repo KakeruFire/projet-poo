@@ -33,5 +33,45 @@ public class ResourceFactory {
         System.out.println("Nombre de ressources ajoutées : " + resources.size());
         return resources;
     }
+
+    public static Resource createResource(String name) {
+        switch (name) {
+            // Ressources de type Animaux
+            case "gateau":
+                return new Bee();
+            case "Chicken":
+                return new Chicken();
+            case "Bee":
+                return new Bee();
+    
+            // Ressources de la Terre
+            case "Ble":
+                return new Ble();
+            case "Avoine":
+                return new Avoine();
+            case "Mushrooms":
+                return new Mushrooms();
+    
+            // Ressources de type Minerai
+            case "PierreLegendaire":
+                return new PierreLegendaire();
+            case "Rubis":
+                return new Rubis();
+            case "Saphir":
+                return new Saphir();
+    
+            // Ressources de type Poisson
+            case "PoissonCommun":
+                return new PoissonCommun();
+            case "PoissonRare":
+                return new PoissonRare();
+            case "PoissonLegendaire":
+                return new PoissonLegendaire();
+    
+            default:
+                throw new IllegalArgumentException("Resource not recognized: " + name);
+        }
+    }
+    
     
 }

@@ -325,4 +325,16 @@ public class Inventory extends JPanel {
         }
         return false;
     }
+
+    public void removeResource(String resourceName, int quantity) {
+        for (Resource resource : resources) {
+            if (resource.getName().equals(resourceName) && resource.getNumber() >= quantity) {
+                resource.reduceNumber(quantity);
+                if (resource.getNumber() == 0) {
+                    resources.remove(resource);
+                }
+                break;
+            }
+        }
+    }
 }

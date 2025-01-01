@@ -11,7 +11,9 @@ import java.util.List;
 
 public class MarketUi extends JFrame {
     private JPanel mainPanel;
-    private JPanel inventoryPanel;
+    private JPanel craftPanel;
+
+    private CraftingPanelManager craftingPanel; 
     private JPanel sellPanel;
     private JPanel buyPanel;
 
@@ -40,12 +42,13 @@ public class MarketUi extends JFrame {
         mainPanel = new JPanel();
         cardLayout = new CardLayout();
         mainPanel.setLayout(cardLayout);
+        this.craftingPanel = new CraftingPanelManager(inventory);
     
-        inventoryPanel = createInventoryPanel();
+        craftPanel = craftingPanel.createCraftPanel();
         sellPanel = createSimplePanel("Sell Section");
         buyPanel = createBuyPanel(); // Associer la méthode correcte
     
-        mainPanel.add(inventoryPanel, "Inventory");
+        mainPanel.add(craftPanel, "Craft");
         mainPanel.add(sellPanel, "Sell");
         mainPanel.add(buyPanel, "Buy");
     
@@ -75,19 +78,19 @@ public class MarketUi extends JFrame {
         buttonPanel.setOpaque(false);
         buttonPanel.setLayout(new FlowLayout(FlowLayout.RIGHT));
 
-        JButton inventoryButton = new JButton("Inventory");
+        JButton crafButton = new JButton("Craft");
         JButton sellButton = new JButton("Sell");
         JButton buyButton = new JButton("Store");
         JButton closeButton = new JButton("Close");
 
-        inventoryButton.addActionListener(e -> cardLayout.show(mainPanel, "Inventory"));
+        crafButton.addActionListener(e -> cardLayout.show(mainPanel, "Craft"));
         sellButton.addActionListener(e -> cardLayout.show(mainPanel, "Sell"));
         buyButton.addActionListener(e -> cardLayout.show(mainPanel, "Buy"));
         closeButton.addActionListener(e -> {market.closeMarket() ; 
                                             dispose();
                                             });
 
-        buttonPanel.add(inventoryButton);
+        buttonPanel.add(crafButton);
         buttonPanel.add(sellButton);
         buttonPanel.add(buyButton);
         buttonPanel.add(closeButton);
@@ -97,63 +100,6 @@ public class MarketUi extends JFrame {
         headerPanel.add(buttonPanel, BorderLayout.EAST);
 
         return headerPanel;
-    }
-
-    private JPanel createInventoryPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
-    
-        // Titre de l'inventaire
-        JLabel titleLabel = new JLabel("Your Inventory", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
-        panel.add(titleLabel, BorderLayout.NORTH);
-    
-        // Conteneur pour les ressources
-        JPanel gridPanel = new JPanel();
-        gridPanel.setLayout(new GridLayout(0, 4, 10, 10)); // 4 colonnes, espaces plus significatifs
-    
-        for (Resource resource : inventory.getResources()) {
-            resource.initializeResizedImage(80, 80); // Ajout du redimensionnement
-            JPanel resourcePanel = new JPanel();
-            resourcePanel.setLayout(new BorderLayout());
-            resourcePanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-        
-            // Crée une nouvelle étiquette pour l'image
-            JLabel imageLabel = new JLabel(new ImageIcon(resource.getResizedImage()));
-            imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        
-            // Nom de la ressource
-            JLabel nameLabel = new JLabel(resource.getName(), SwingConstants.CENTER);
-            nameLabel.setFont(new Font("Arial", Font.PLAIN, 14));
-        
-            // Quantité et rareté
-            JPanel infoPanel = new JPanel();
-            infoPanel.setLayout(new GridLayout(2, 1));
-            JLabel quantityLabel = new JLabel("Qty: " + resource.getNumber(), SwingConstants.CENTER);
-            quantityLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-            JLabel rarityLabel = new JLabel("Rarity: " + resource.getRarity(), SwingConstants.CENTER);
-            rarityLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        
-            infoPanel.add(quantityLabel);
-            infoPanel.add(rarityLabel);
-        
-            // Ajouter les composants au panneau de la ressource
-            resourcePanel.add(imageLabel, BorderLayout.CENTER);
-            resourcePanel.add(nameLabel, BorderLayout.NORTH);
-            resourcePanel.add(infoPanel, BorderLayout.SOUTH);
-        
-            // Ajouter au panneau de la grille
-            gridPanel.add(resourcePanel);
-        }
-        
-    
-        // Ajout d'une barre de défilement
-        JScrollPane scrollPane = new JScrollPane(gridPanel);
-        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-    
-        panel.add(scrollPane, BorderLayout.CENTER);
-        return panel;
     }
     
 
