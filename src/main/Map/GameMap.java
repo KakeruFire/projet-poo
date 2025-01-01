@@ -37,7 +37,7 @@ public class GameMap {
             grid.add(row);
         }
 
-        market = new Market (15, 15,gameWindow.getWidthScreen(), gameWindow.getHeightScreen(), avatar) ;
+        market = new Market (15, 15,gameWindow.getWidthScreen(), gameWindow.getHeightScreen(), this.avatar) ;
         market.setPositionInCells(15, 7);
         market.updateGridForMarket(grid,15, 15) ;
 
@@ -47,9 +47,6 @@ public class GameMap {
         System.out.println("Market Pixel Y: " + market.getY());
         // Ajout des ressources sur la carte
         spawnResources();
-        for (Resource resource : resources) {
-            spawnCollector(resource, 10);
-        }
     }
 
     public ArrayList<Machine> getMachines() {
@@ -91,27 +88,20 @@ public class GameMap {
     }
 
 
-    public void spawnCollector(Resource resourceType, int capacity) {
-        int x, y;
-        do {
-            x = (int) (Math.random() * cols); // Générer un indice X
-            y = (int) (Math.random() * rows); // Générer un indice Y
-        } while (!canWalk(x, y) || cellHasMachine(x, y)); // Vérifie que la case est walkable et sans machine
+    public boolean placeMachineAtAvatar(Machine machine) {
+        int avatarX = avatar.getCellX();
+        int avatarY = avatar.getCellY();
     
-        // Créer un collecteur
-        Collector collector = new Collector(resourceType, capacity, 10, 10);
-        collector.setPositionInCells(x, y); // Place dans la cellule
-    
-        // Ajouter le collecteur à la liste des machines
-        machines.add(collector);
-
-        // Placer un deuxième collecteur à une position fixe pour le test
-        if (!cellHasMachine(5, 4)) {
-            Collector fixedCollector = new Collector(resourceType, capacity, 5, 4);
-            fixedCollector.setPositionInCells(5, 4); // Position fixe
-            machines.add(fixedCollector);
+        if (isCellEmpty(avatarX, avatarY)) {
+            machine.setPositionInCells(avatarX, avatarY);
+            machines.add(machine);
+            return true;
+        } else {
+            System.out.println("La case est déjà occupée. Impossible de placer la machine.");
+            return false;
         }
     }
+    
 
     private boolean cellHasMachine(int cellX, int cellY) {
         for (Machine machine : machines) {
@@ -247,9 +237,15 @@ public class GameMap {
         }
     }
     return false;
-}
-public void addMachine(int cellX, int cellY, Collector collector) {
-    getCell(cellX, cellY).setMachine(collector);
-}
+    }
+
+    public boolean addMachine(int x, int y, Machine machine) {
+        if (isCellEmpty(x, y)) {
+            getCell(x, y).setMachine(machine); // Associe la machine à la cellule
+            return true;
+        }
+        return false;
+    }
+    
     
 }

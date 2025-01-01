@@ -4,6 +4,8 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 import Sprite.Collector;
+import Sprite.Factory;
+import Sprite.Machine;
 import Sprite.Resource;
 import ui.ResourceLoader;
 
@@ -13,6 +15,8 @@ public class CellPanel {
     private int y;
     private Resource resource; // La ressource associée à cette cellule
     private Collector collector; // La machine associée à cette cellule
+    private Factory factory; // La machine associée à cette cellule
+    private Machine machine ;
     private boolean walkable;
     private boolean isMarket = false;
 
@@ -70,10 +74,18 @@ public class CellPanel {
     }
 
     // Associer une machine à la cellule
-    public void setMachine(Collector collector) {
-        this.collector = collector;
+    public void setMachine(Machine machine) {
+        this.machine = machine; // Stocker une référence générique à la machine
+
+        if (machine instanceof Collector) {
+            this.collector = (Collector) machine;
+        } else if (machine instanceof Factory) {
+            this.factory = (Factory) machine;
+        }
+        
         this.walkable = false; // Rendre la cellule non accessible
     }
+
 
     // Vérifier si une machine est installée
     public boolean hasMachine() {

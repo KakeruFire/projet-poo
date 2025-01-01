@@ -8,7 +8,6 @@ import Sprite.Machine;
 import Sprite.Resource;
 import Sprite.ResourceType.Wood;
 import ui.Inventory; // Pour afficher l'inventaire
-import ui.MachinePlacementUi;
 import ui.MachineSettingsUi;
 import Map.CellPanel;
 import Map.GameMap;
@@ -21,6 +20,7 @@ import java.awt.event.KeyEvent;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.Map;
 
 public class GameWindow {
     private JFrame frame;
@@ -31,8 +31,7 @@ public class GameWindow {
     private GameMap map;
     private KeyHandler keyHandler;
     private static Inventory inv;
-        
-    private MachinePlacementUi placementUi;
+    
     private MachineSettingsUi settingsUi;
     
     private static final int widthScreen = 1920 ;
@@ -55,9 +54,7 @@ public class GameWindow {
             this.map = new GameMap(15, 31, this, avatar); 
             this.keyHandler = new KeyHandler();
             this.inv = avatar.getInventory() ;
-            this.placementUi = new MachinePlacementUi(); 
             Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
-            map.spawnCollector(woodResource, 10); // Ajoute un collecteur sur la carte
             initialize();
         }
     
@@ -188,7 +185,6 @@ public class GameWindow {
                 System.out.println("La case cliquée (" + cellX + ", " + cellY + ") n'est pas walkable.");
             }
         }
-
     
         public void start() {
             Timer timer = new Timer(16, e -> updateGame()); // 60 FPS
@@ -229,4 +225,16 @@ public class GameWindow {
         public static Inventory getInv() {
             return inv;
     }
+
+    /**
+     * Tente de placer une machine à la position actuelle de l'avatar.
+     */
+    public static void attemptToPlaceMachine(Avatar avatar, GameMap gameMap, int x, int y, Machine machine) {
+        if (gameMap.isAdjacentToResource( avatar.getCellX(), avatar.getCellY()) && gameMap.canWalk(x, y)) {
+            gameMap.placeMachine(machine,x, y);
+        } else {
+            System.out.println("Cannot place machine here!");
+        }
+    }
+
 }

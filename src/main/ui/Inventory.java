@@ -1,15 +1,23 @@
 package ui;
 
 import javax.swing.*;
+
+import java.awt.event.MouseEvent ;
+
+import Map.GameMap;
+
 import java.awt.*;
+import java.awt.event.MouseAdapter;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import Sprite.Avatar;
 import Sprite.Machine;
 import Sprite.Resource;
+import core.GameWindow;
 
 /**
  * La classe Inventory gère l'affichage des ressources possédées par le joueur
@@ -30,6 +38,7 @@ public class Inventory extends JPanel {
     private Button invBtn; // Bouton pour ouvrir/fermer l'inventaire
     private boolean needsUpdate; // Indique si une mise à jour est nécessaire
 
+    
     /**
      * Constructeur de la classe Inventory.
      */
@@ -41,7 +50,6 @@ public class Inventory extends JPanel {
         machinePanels = new ArrayList<>();
         capacity = 10;
         needsUpdate = false;
-
         // Initialisation du JFrame pour l'inventaire
         inventoryFrame = new JFrame("Inventaire");
         inventoryFrame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
@@ -78,8 +86,21 @@ public class Inventory extends JPanel {
         return invBtn;
     }
 
+    public List<Machine> getMachines() {
+        return machineList;
+    }
+
     public boolean isFull() {
         return resources.size() >= capacity;
+    }
+
+    public Machine getMachineByType(String machineType) {
+        for (Machine machine : machineList) {
+            if (machine.getType().equals(machineType)) {
+                return machine;
+            }
+        }
+        return null;  // Retourne null si aucune machine n'a le type spécifié.
     }
 
     /**
@@ -229,8 +250,24 @@ public class Inventory extends JPanel {
         panel.add(imageLabel, BorderLayout.CENTER);
         panel.add(typeLabel, BorderLayout.SOUTH);
 
+         // Écouteur de clic sur le panneau
+        /*panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                handleMachineClick(machine); // Gérer le clic sur cette machine
+            }
+        });*/
+
         return panel;
     }
+
+    /**
+     * Gère le clic sur une machine dans l'inventaire.
+     
+    private void handleMachineClick(Machine machine) {
+        // Notifier GameWindow pour tenter de placer la machine
+        interactionHandler.placeMachineFromInventory(machine);
+    }*/
 
     /**
      * Met à jour un panneau existant pour une machine.
@@ -271,5 +308,21 @@ public class Inventory extends JPanel {
             }
         }
         return false ;
+    }
+
+    public boolean removeMachineFromInventory(Machine machine) {
+        if (machineList.contains(machine)) {
+            machineList.remove(machine);
+            String machineType = machine.getClass().getSimpleName();
+            machines.put(machineType, machines.get(machineType) - 1);
+    
+            if (machines.get(machineType) <= 0) {
+                machines.remove(machineType); // Supprimer le type si la quantité est 0
+            }
+    
+            markNeedsUpdate();
+            return true;
+        }
+        return false;
     }
 }
