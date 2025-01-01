@@ -11,7 +11,7 @@ public class RecipeManager {
 
     static {
         // Ajouter vos recettes ici
-        recipes.add(new Recipe("Cake", "Flour", "Eggs"));
+        recipes.add(new Recipe("Cake", "Blé", "Poule"));
     }
 
     public static String findRecipe(String res1, String res2) {

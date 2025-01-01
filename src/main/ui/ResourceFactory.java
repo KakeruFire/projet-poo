@@ -37,7 +37,7 @@ public class ResourceFactory {
     public static Resource createResource(String name) {
         switch (name) {
             // Ressources de type Animaux
-            case "gateau":
+            case "Cake":
                 return new Bee();
             case "Chicken":
                 return new Chicken();

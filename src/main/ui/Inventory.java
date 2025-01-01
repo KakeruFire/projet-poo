@@ -2,29 +2,21 @@ package ui;
 
 import javax.swing.*;
 
-import java.awt.event.MouseEvent ;
-
-import Map.GameMap;
-
 import java.awt.*;
-import java.awt.event.MouseAdapter;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import Sprite.Avatar;
 import Sprite.Machine;
 import Sprite.Resource;
-import core.GameWindow;
 
 /**
  * La classe Inventory gère l'affichage des ressources possédées par le joueur
  * ainsi que le bouton pour ouvrir/fermer l'inventaire.
  */
 public class Inventory extends JPanel {
-    private Resource selectedResource; // Ressource actuellement sélectionnée
     private JFrame inventoryFrame; // Fenêtre pour afficher l'inventaire
     private ArrayList<Resource> resources; // Liste des ressources dans l'inventaire
     private Map<String, Integer> machines; // Map des machines par type et quantité

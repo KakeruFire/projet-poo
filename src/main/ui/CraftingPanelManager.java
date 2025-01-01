@@ -51,6 +51,7 @@ public class CraftingPanelManager {
         JPanel gridPanel = new JPanel(new GridLayout(0, 4, 10, 10)); // 4 colonnes
 
         List<Resource> resources = inventory.getResources();
+        System.out.println(inventory.getResources());
         for (Resource resource : resources) {
             JButton resourceButton = new JButton(new ImageIcon(resource.getResizedImage()));
             resourceButton.setToolTipText(resource.getName() + " (Qty: " + resource.getNumber() + ")");
@@ -85,18 +86,20 @@ public class CraftingPanelManager {
             if (selectedResource1 != null && selectedResource2 != null) {
                 Resource result = RecipeManager.craft(selectedResource1, selectedResource2);
                 if (result != null) {
-                    inventory.removeResource(selectedResource1.getName(),10);
-                    inventory.removeResource(selectedResource2.getName(),10);
+                    System.out.println("Recette trouvee" + result);
+                    inventory.removeResource(selectedResource1.getName(), 10);
+                    inventory.removeResource(selectedResource2.getName(), 10);
                     inventory.addResource(result);
                     JOptionPane.showMessageDialog(craftingPanel, "Crafted: " + result.getName());
                 } else {
                     JOptionPane.showMessageDialog(craftingPanel, "Invalid Recipe!");
                 }
                 resetSelections();
-                refreshCraftingPanel();
+                refreshCraftingPanel(); // Actualiser la grille
             }
         };
     }
+    
 
     /**
      * Met à jour l'état du bouton "Craft" en fonction des sélections.
@@ -123,10 +126,22 @@ public class CraftingPanelManager {
     /**
      * Actualise le panneau de crafting pour refléter les changements d'inventaire.
      */
-    private void refreshCraftingPanel() {
-        craftingPanel.removeAll();
-        craftingPanel.add(createCraftPanel());
-        craftingPanel.revalidate();
-        craftingPanel.repaint();
+    public void refreshCraftingPanel() {
+        // Supprime uniquement la grille existante
+        Component[] components = craftingPanel.getComponents();
+        for (Component component : components) {
+            if (component instanceof JScrollPane) {
+                craftingPanel.remove(component);
+                break; // Supposons qu'il y a un seul JScrollPane
+            }
+        }
+    
+        // Ajoute une nouvelle grille avec les ressources mises à jour
+        JPanel gridPanel = createResourceGrid();
+        craftingPanel.add(new JScrollPane(gridPanel), BorderLayout.CENTER);
+    
+        craftingPanel.revalidate(); // Actualise la mise en page
+        craftingPanel.repaint();    // Redessine le panneau
     }
+    
 }

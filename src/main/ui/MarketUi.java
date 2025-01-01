@@ -151,6 +151,7 @@ public class MarketUi extends JFrame {
                         money -= resource.getPrice();
                         updateMoney(money);
                         inventory.addResource(resource);
+                        craftingPanel.refreshCraftingPanel();
                         JOptionPane.showMessageDialog(this, "You bought: " + resource.getName());
                     } else {
                         JOptionPane.showMessageDialog(this, "Your inventory is full!");
@@ -187,7 +188,6 @@ public class MarketUi extends JFrame {
                     // Ajouter une nouvelle récolteuse à l'inventaire
                     Collector collector = new Collector(null, 10, 0, 0); // Ajuster les paramètres si nécessaire
                     inventory.addMachine(collector);
-    
                     JOptionPane.showMessageDialog(this, "You bought a Collector!");
                 } else {
                     JOptionPane.showMessageDialog(this, "Your inventory is full!");

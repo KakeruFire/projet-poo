@@ -8,7 +8,7 @@ public class RecipeBook {
 
     static {
         // Initialisation des recettes disponibles
-        addRecipe("Cake", "Ble", "Poule");
+        addRecipe("Cake", "Blé", "Poule");
         addRecipe("Bread", "Flour", "Water");
         addRecipe("Potion", "Herbs", "Water");
         // Ajoutez d'autres recettes ici
@@ -33,6 +33,7 @@ public class RecipeBook {
      * @return Le nom de la ressource résultante ou null si aucune recette ne correspond.
      */
     public static String findRecipe(String res1, String res2) {
+        System.out.println("Recherche de recette ...") ;
         for (Recipe recipe : recipes) {
             if (recipe.matches(res1, res2)) {
                 return recipe.getResult();
