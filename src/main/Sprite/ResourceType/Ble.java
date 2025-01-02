@@ -1,7 +1,8 @@
 package Sprite.ResourceType;
 
 public class Ble extends Terre {
-    public Ble(int x, int y, int width, int height, String imagePath) {
-        super("Blé", 2, 2500, "Farine", x, y, width, height, imagePath);
+    private static String imagePath = "Resources/Ble.jpg" ;
+    public Ble() {
+        super("Blé", 1, 2500, "Farine", 0, 0, imagePath, 5);
     }
 }

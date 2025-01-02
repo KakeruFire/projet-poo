@@ -1,22 +1,35 @@
 package Sprite;
 
 import java.awt.Graphics;
+import java.util.ArrayList;
 
-import Map.CellPanel;
-import Map.Map;
-import ui.Inventory;
+import Map.GameMap;
+import ui.MachineSettingsUi;
+import ui.MachineUi;
 
+/**
+ * Classe représentant une machine de type Collector, utilisée pour récolter des ressources.
+ */
 public class Collector extends Machine {
     private Resource resourceType;
     private long collectionTime;
     private long lastCollectionTime;
 
-    private static String imagePath = "Buildings/Collector.png" ;
-    private static int width = 40 ;
-    private static int height = 40 ;
+    private static String imagePath = "Buildings/Collector.png";
+    private static int width = 40;
+    private static int height = 40;
+    private static int price = 50 ;
 
-    public Collector(Resource resourceType, int capacity, int x, int y){
-        super("Collector", capacity, imagePath, x, y, width, height);
+    /**
+     * Constructeur de la classe Collector.
+     *
+     * @param resourceType Type de ressource collectée.
+     * @param capacity     Capacité maximale de stockage de la machine.
+     * @param x            Position X de la machine.
+     * @param y            Position Y de la machine.
+     */
+    public Collector(Resource resourceType, int capacity, int x, int y) {
+        super("Collector", capacity, imagePath, x, y, width, height, price);
         this.resourceType = resourceType;
         this.collectionTime = 1000;
         this.lastCollectionTime = 0;
@@ -26,47 +39,40 @@ public class Collector extends Machine {
         return resourceType;
     }
 
+    
+    public void setResourceType(Resource resourceType) {
+        this.resourceType = resourceType;
+    }
+
     @Override
-    public void operate(){
-        if (!isFull()){
-            System.out.println("Test");
+    public void operate() {
+        if (!isFull()) {
+            System.out.println("Récolte en cours...");
         } else {
             System.out.println("Inventaire plein pour cette Récolteuse.");
         }
     }
 
     @Override
-    public void render(Graphics gc){
-        super.render(gc) ;
-    }
-
-    public boolean isClicked(int mouseX, int mouseY) {
-        int screenX = getX() * CellPanel.CELL_SIZE;
-        int screenY = getY() * CellPanel.CELL_SIZE;
-        return mouseX >= screenX && mouseX <= screenX + getWidth() && mouseY >= screenY && mouseY <= screenY + getHeight();
-    }
-
-    public void transferAllTo(Inventory targetInventory, Resource resourceType) {
-        while (!isEmpty() && !targetInventory.isFull()) {
-            if (removeResource(resourceType)) {
-                targetInventory.addResource(resourceType);
-                System.out.println("Ressources transférées au héros (depuis la Récolteuse)");
+    public void update(GameMap map) {
+        if (!isFull()) {
+            checkAndHarvest(map);
+            lastCollectionTime++;
+            if (lastCollectionTime >= collectionTime) {
+                addResource(resourceType);
+                lastCollectionTime = 0;
             }
+        } else {
+            System.out.println("Récolteuse : Inventaire plein");
         }
     }
 
-    public boolean removeResource(Resource r){
-        for (int i = 0; i < getInv().size(); i++) {
-            if (getInv().get(i).getName().equals(r.getName())){
-                getInv().remove(i);
-                System.out.println("Ressource retirée : " + resourceType.getName());
-                return true;
-            }
-        }
-        return false;
+    @Override
+    public void render(Graphics gc) {
+        MachineUi.renderMachine(gc, this);
     }
 
-    public void checkAndHarvest(Map map) {
+    private void checkAndHarvest(GameMap map) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
                 if (dx == 0 && dy == 0) continue;
@@ -79,16 +85,24 @@ public class Collector extends Machine {
         }
     }
 
-    public void update(Map map){
-        if (!isFull()){
-            checkAndHarvest(map);
-            lastCollectionTime++;
-            if(lastCollectionTime >= collectionTime){
-                addResource(resourceType);
-                lastCollectionTime = 0;
+public void configure(GameMap map, MachineSettingsUi settingsUi) {
+    ArrayList<Resource> adjacentResources = getAdjacentResources(map);
+    settingsUi.toggleVisibility();
+    settingsUi.render(null, adjacentResources); // Remplacer `null` par le `Graphics` actuel
+}
+
+private ArrayList<Resource> getAdjacentResources(GameMap map) {
+    ArrayList<Resource> resources = new ArrayList<>();
+    for (int dx = -1; dx <= 1; dx++) {
+        for (int dy = -1; dy <= 1; dy++) {
+            if (dx == 0 && dy == 0) continue;
+            Resource resource = map.getResourceAt(getX() + dx, getY() + dy);
+            if (resource != null) {
+                resources.add(resource);
             }
-        } else {
-            System.out.println("Récolteuse : Inventaire plein");
         }
     }
+    return resources;
+}
+
 }

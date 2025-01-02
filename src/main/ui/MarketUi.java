@@ -3,212 +3,209 @@ package ui;
 import Sprite.Avatar;
 import Sprite.Market;
 import Sprite.Resource;
+import Sprite.Collector;
 
+import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
-public class MarketUi  {
-    private int x, y, width, height;
-    private Font titleFont = new Font("Arial", Font.BOLD, 24);
-    private Font textFont = new Font("Arial", Font.PLAIN, 14);
-    private Color backgroundColor = new Color(255, 224, 178); // Couleur orange clair
-    private Color borderColor = new Color(200, 100, 50);      // Couleur brun
-    private Color titleColor = Color.WHITE;
+public class MarketUi extends JFrame {
+    private JPanel mainPanel;
+    private JPanel craftPanel;
 
-    private String title = "Market"; // Titre du marché
-    private String subtitle = "Coins :"; // Sous-titre
-    private String currentSection = "Inventory" ;
+    private CraftingPanelManager craftingPanel; 
+    private JPanel sellPanel;
+    private JPanel buyPanel;
 
-    private int money ;
-    private Inventory inventory;
+    private CardLayout cardLayout;
+    private JLabel moneyLabel;
 
-    private Button inventoryBtn ;
-    private Button sellBtn ;
-    private Button buyBtn ;
-    private Button closeBtn ;
+    private int money;
+    private List<Resource> resources;
+    private Inventory inventory ;
 
-    public MarketUi(int width, int height, Inventory inventory, Avatar avatar, Market market) {
-        this.x = (1500 - width)/2;
-        this.y = (730 - height)/2;
-        this.width = width;
-        this.height = height;
-        this.inventory = inventory;
-        this.money = avatar.getMoney() ;
+    public MarketUi(Avatar avatar, Market market, List<Resource> resources) {
+        super("Market");
+    
+        setUndecorated(true);
+        this.inventory = avatar.getInventory() ;
+        this.money = avatar.getMoney();
+        this.resources= ResourceFactory.getAllResources();
+        System.out.println("Resources loaded: " + resources.size());
+    
+        // Configuration de la fenêtre principale
+        setSize(800, 600);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+    
+        // Initialisation des panneaux principaux
+        mainPanel = new JPanel();
+        cardLayout = new CardLayout();
+        mainPanel.setLayout(cardLayout);
+        this.craftingPanel = new CraftingPanelManager(inventory);
+    
+        craftPanel = craftingPanel.createCraftPanel();
+        sellPanel = createSimplePanel("Sell Section");
+        buyPanel = createBuyPanel(); // Associer la méthode correcte
+    
+        mainPanel.add(craftPanel, "Craft");
+        mainPanel.add(sellPanel, "Sell");
+        mainPanel.add(buyPanel, "Buy");
+    
+        // Ajouter un panneau supérieur avec des boutons de navigation
+        JPanel headerPanel = createHeaderPanel(market);
+    
+        // Ajouter le panneau principal et l'en-tête
+        getContentPane().setLayout(new BorderLayout());
+        getContentPane().add(headerPanel, BorderLayout.NORTH);
+        getContentPane().add(mainPanel, BorderLayout.CENTER);
+    }
+    
 
-        BufferedImage closeImage = ResourceLoader.loadImage("buttons/close.png");
-        closeBtn = new Button(closeImage, x+width-50, height/2 -125, 30, 30, "");
-        inventoryBtn = new Button(x-100, y+100, 100, 50, "Inventory");
-        sellBtn = new Button(x-100, y +250, 100, 50, "Sell");
-        buyBtn = new Button(x-100, y+400, 100, 50, "Store");
+    private JPanel createHeaderPanel(Market market) {
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setBackground(new Color(0, 150, 255));
 
-            // Ajout du listener pour le bouton close
-        closeBtn.setActionListener(() -> {
-            market.closeMarket(); // Fermer le marché
-        });
+        JLabel titleLabel = new JLabel("Market", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        titleLabel.setForeground(Color.WHITE);
 
-        inventoryBtn.setActionListener(() -> {
-            currentSection = "Inventory"; // Fermer le marché
-        });
+        moneyLabel = new JLabel("Coins: " + money, SwingConstants.LEFT);
+        moneyLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+        moneyLabel.setForeground(Color.WHITE);
 
-        sellBtn.setActionListener(() -> {
-            currentSection = "Sell"; // Fermer le marché
-        });
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        buttonPanel.setLayout(new FlowLayout(FlowLayout.RIGHT));
 
-        buyBtn.setActionListener(() -> {
-            currentSection = "Store"; // Fermer le marché
-        });
+        JButton crafButton = new JButton("Craft");
+        JButton sellButton = new JButton("Sell");
+        JButton buyButton = new JButton("Store");
+        JButton closeButton = new JButton("Close");
+
+        crafButton.addActionListener(e -> cardLayout.show(mainPanel, "Craft"));
+        sellButton.addActionListener(e -> cardLayout.show(mainPanel, "Sell"));
+        buyButton.addActionListener(e -> cardLayout.show(mainPanel, "Buy"));
+        closeButton.addActionListener(e -> {market.closeMarket() ; 
+                                            dispose();
+                                            });
+
+        buttonPanel.add(crafButton);
+        buttonPanel.add(sellButton);
+        buttonPanel.add(buyButton);
+        buttonPanel.add(closeButton);
+
+        headerPanel.add(titleLabel, BorderLayout.CENTER);
+        headerPanel.add(moneyLabel, BorderLayout.WEST);
+        headerPanel.add(buttonPanel, BorderLayout.EAST);
+
+        return headerPanel;
+    }
+    
+
+    private JPanel createSimplePanel(String title) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+
+        JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        panel.add(titleLabel, BorderLayout.CENTER);
+
+        return panel;
     }
 
-    public void paintComponent(Graphics g) {
-        // Dessiner le fond
-        g.setColor(backgroundColor);
-        g.fillRect(x, y, width, height);
+    public void updateMoney(int newMoney) {
+        this.money = newMoney;
+        moneyLabel.setText("Coins: " + money);
+    }
 
-        // Dessiner la bordure
-        g.setColor(borderColor);
-        g.drawRect(x, y, width - 1, height - 1);
-
-        // Dessiner la bannière
-        renderBanner(g);
-
-        switch (currentSection) {
-            case "Inventory":
-                renderInventory(g);
-                break;
+    private JPanel createBuyPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
     
-            case "Store":
-                renderBuySection(g);
-                break;
+        JLabel titleLabel = new JLabel("Buy Items", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        panel.add(titleLabel, BorderLayout.NORTH);
     
-            case "Sell":
-                renderSellSection(g);
-                break;
+        JPanel gridPanel = new JPanel();
+        gridPanel.setLayout(new GridLayout(0, 4, 5, 5)); // 4 colonnes avec marges réduites
     
-            default:
-                // Si aucune section n'est valide, afficher un message ou ne rien faire
-                g.setColor(Color.RED);
-                g.drawString("Invalid Section", x + 10, y + 30);
-                break;
+        // Ajouter les ressources disponibles à l'achat
+        for (Resource resource : resources) {
+            resource.initializeResizedImage(80, 80); // Ajout du redimensionnement
+            JPanel resourcePanel = new JPanel();
+            resourcePanel.setLayout(new BorderLayout());
+            resourcePanel.setPreferredSize(new Dimension(100, 120)); // Taille compacte des cellules
+    
+            JLabel imageLabel = new JLabel(new ImageIcon(resource.getResizedImage()));
+            imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+            resourcePanel.add(imageLabel, BorderLayout.CENTER);
+    
+            JLabel nameLabel = new JLabel(resource.getName(), SwingConstants.CENTER);
+            resourcePanel.add(nameLabel, BorderLayout.NORTH);
+    
+            JButton buyButton = new JButton("Buy");
+            buyButton.addActionListener(e -> {
+                if (money >= resource.getPrice()) {
+                    if (!inventory.isFull()) {
+                        money -= resource.getPrice();
+                        updateMoney(money);
+                        inventory.addResource(resource);
+                        craftingPanel.refreshCraftingPanel();
+                        JOptionPane.showMessageDialog(this, "You bought: " + resource.getName());
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Your inventory is full!");
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(this, "Not enough money!");
+                }
+            });
+    
+            resourcePanel.add(buyButton, BorderLayout.SOUTH);
+            gridPanel.add(resourcePanel);
         }
-    }
-
-    private void renderBanner(Graphics g) {
-        int bannerHeight = 50;
-
-        inventoryBtn.render(g);
-        sellBtn.render(g);
-        buyBtn.render(g);
-
-        // Fond de la bannière
-        g.setColor(new Color(0, 150, 255)); // Bleu pour la bannière
-        g.fillRect(x, y, width, bannerHeight);
-
-        // Texte de la bannière
-        g.setFont(titleFont);
-        g.setColor(titleColor);
-        g.drawString(title, x+(width-100)/2, y+30);
-
-        g.setFont(textFont);
-        g.setColor(Color.WHITE);
-        g.drawString(subtitle + money, x+20, y+35);
-
-        closeBtn.render(g);
-    }
-
-    private void renderInventory(Graphics g) {
-        // Couleur de fond pour l'inventaire
-        g.setColor(new Color(240, 240, 240));
-        g.fillRect(x + 20, y + 60, width - 40, height - 80);
-
-        // Titre de l'inventaire
-        g.setFont(titleFont);
-        g.setColor(Color.BLACK);
-        g.drawString("Your Inventory", x + 30, y + 90);
-
-        // Dimensions des cases
-        int cellWidth = 120;
-        int cellHeight = 100;
-        int padding = 10; // Espacement entre les cellules
-        int columns = (width - 40) / (cellWidth + padding); // Nombre de colonnes dynamiques
-        int slotX = x + 30; // Position initiale en X
-        int slotY = y + 120; // Position initiale en Y
-
-        // Affichage des ressources
-        g.setFont(textFont);
-
-        int col = 0; // Compteur de colonnes
-        for (Resource resource : inventory.getRessources()) {
-            // Dessin de la cellule
-            g.setColor(new Color(200, 200, 200));
-            g.fillRoundRect(slotX, slotY, cellWidth, cellHeight, 10, 10);
-
-            // Bordure de la cellule
-            g.setColor(Color.BLACK);
-            g.drawRoundRect(slotX, slotY, cellWidth, cellHeight, 10, 10);
-
-            // Affichage de l'image
-            g.drawImage(resource.getImage(), slotX + 10, slotY + 10, 50, 50, null);
-
-            // Affichage du texte (nom de la ressource)
-            g.setColor(Color.BLACK);
-            g.drawString(resource.getName(), slotX + 70, slotY + 35);
-
-            // Déplacement pour la prochaine cellule
-            col++;
-            if (col >= columns) { // Passer à la ligne suivante
-                col = 0;
-                slotX = x + 30;
-                slotY += cellHeight + padding;
-            } else { // Avancer dans la même ligne
-                slotX += cellWidth + padding;
+    
+        // Ajouter une option pour acheter une récolteuse
+        JPanel collectorPanel = new JPanel();
+        collectorPanel.setLayout(new BorderLayout());
+        collectorPanel.setPreferredSize(new Dimension(100, 120)); // Taille compacte des cellules
+    
+        JLabel collectorImageLabel = new JLabel(new ImageIcon("path/to/collector/image.png")); // Remplacer par l'image réelle
+        collectorImageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        collectorPanel.add(collectorImageLabel, BorderLayout.CENTER);
+    
+        JLabel collectorNameLabel = new JLabel("Collector", SwingConstants.CENTER);
+        collectorPanel.add(collectorNameLabel, BorderLayout.NORTH);
+    
+        JButton collectorBuyButton = new JButton("Buy");
+        collectorBuyButton.addActionListener(e -> {
+            int collectorPrice = 50; // Définir le prix de la récolteuse
+            if (money >= collectorPrice) {
+                if (!inventory.isFull()) {
+                    money -= collectorPrice;
+                    updateMoney(money);
+    
+                    // Ajouter une nouvelle récolteuse à l'inventaire
+                    Collector collector = new Collector(null, 10, 0, 0); // Ajuster les paramètres si nécessaire
+                    inventory.addMachine(collector);
+                    JOptionPane.showMessageDialog(this, "You bought a Collector!");
+                } else {
+                    JOptionPane.showMessageDialog(this, "Your inventory is full!");
+                }
+            } else {
+                JOptionPane.showMessageDialog(this, "Not enough money!");
             }
-        }
+        });
+    
+        collectorPanel.add(collectorBuyButton, BorderLayout.SOUTH);
+        gridPanel.add(collectorPanel);
+    
+        // Ajouter une barre de défilement pour le panneau des achats
+        JScrollPane scrollPane = new JScrollPane(gridPanel);
+        scrollPane.setPreferredSize(new Dimension(600, 400)); // Taille fixe de la grille
+        panel.add(scrollPane, BorderLayout.CENTER);
+    
+        return panel;
     }
-
-
-    private void renderBuySection(Graphics g) {
-        g.setColor(Color.BLACK);
-        g.drawString("Buy Section", x + 10, y + 50);
-    
-        int slotX = x + 20;
-        int slotY = y + 70;
-
-        System.out.println("Entree dans Sell");
-    
-        /*for (Map.Entry<String, Integer> entry : prices.entrySet()) {
-            String resourceName = entry.getKey();
-            int price = entry.getValue();
-    
-            g.drawString(resourceName + ": " + price + " $", slotX, slotY);
-            slotY += 20; // Espacement entre les produits
-        }*/
-    }
-
-    private void renderSellSection(Graphics g) {
-        g.setColor(Color.BLACK);
-        g.drawString("Sell Section", x + 10, y + 50);
-    
-        int slotX = x + 20;
-        int slotY = y + 70;
-
-    
-        /*for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
-            String resourceName = entry.getKey();
-            int quantity = entry.getValue();
-            int price = prices.getOrDefault(resourceName, 0);
-    
-            g.drawString(resourceName + " (" + quantity + "): " + price + " $", slotX, slotY);
-            slotY += 20; // Espacement entre les produits
-        }*/
-    }
-    
-    public void handleMouseClick(int mouseX, int mouseY) {
-        closeBtn.handleClick(mouseX, mouseY);
-        inventoryBtn.handleClick(mouseX, mouseY);
-        sellBtn.handleClick(mouseX, mouseY);
-        buyBtn.handleClick(mouseX, mouseY);
-    }
-    
+        
 }

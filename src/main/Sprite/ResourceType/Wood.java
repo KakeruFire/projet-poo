@@ -9,11 +9,9 @@ import core.GameWindow;
 public class Wood extends Resource {
 
     private static String imagePath = "Resources/Wood.png" ;
-    private static int width = 35 ;
-    private static int height = 35 ;
 
     public Wood(int x, int y) {
-        super("Wood", 1, 2000, x, y, width, height, imagePath, 50);
+        super("Wood", 1, 2000, x, y, imagePath, 50,5);
     }
 
     @Override

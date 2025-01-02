@@ -25,4 +25,15 @@ public class KeyHandler extends KeyAdapter {
             case KeyEvent.VK_RIGHT -> rightPressed = false;
         }
     }
+    
+    public boolean isDirectionPressed(Direction direction) {
+        switch (direction) {
+            case UP -> { return upPressed; }
+            case DOWN -> { return downPressed; }
+            case LEFT -> { return leftPressed; }
+            case RIGHT -> { return rightPressed; }
+        }
+        return false;
+    }
+    
 }

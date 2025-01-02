@@ -1,191 +1,332 @@
 package ui;
 
+import javax.swing.*;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import Sprite.Machine;
 import Sprite.Resource;
 
 /**
  * La classe Inventory gère l'affichage des ressources possédées par le joueur
  * ainsi que le bouton pour ouvrir/fermer l'inventaire.
  */
-public class Inventory {
-    private Resource selectedResource; // Ressource actuellement sélectionnée
+public class Inventory extends JPanel {
+    private JFrame inventoryFrame; // Fenêtre pour afficher l'inventaire
     private ArrayList<Resource> resources; // Liste des ressources dans l'inventaire
-    private boolean isVisible; // Indique si l'inventaire est actuellement affiché
+    private Map<String, Integer> machines; // Map des machines par type et quantité
+    private List<Machine> machineList; // Liste des machines
+    private List<JPanel> resourcePanels; // Panneaux réutilisables pour les ressources
+    private List<JPanel> machinePanels; // Panneaux réutilisables pour les machines
+    private int capacity; // Capacité maximale de l'inventaire
+    private JScrollPane scrollPane; // Panneau de défilement pour les contenus
+    private JPanel contentPanel; // Panel pour afficher le contenu
+    private static BufferedImage inventoryImage = ResourceLoader.loadImage("buttons/inventory.png");
     private Button invBtn; // Bouton pour ouvrir/fermer l'inventaire
-    private int x, y, width, height; // Dimensions et position de l'inventaire
-    private int capacity;
+    private boolean needsUpdate; // Indique si une mise à jour est nécessaire
 
+    
     /**
      * Constructeur de la classe Inventory.
-     *
      */
     public Inventory() {
-        BufferedImage inventoryImage = ResourceLoader.loadImage("buttons/inventory.png");
         resources = new ArrayList<>();
-        isVisible = false;
-    
-        // Initialisation des dimensions et de la position
-        width = 800; // Largeur de l'inventaire
-        height = 400; // Hauteur de l'inventaire
-        x = (1500 - width) / 2; // Centrage horizontal
-        y = (730 - height) / 2; // Centrage vertical
-    
+        machines = new HashMap<>();
+        machineList = new ArrayList<>();
+        resourcePanels = new ArrayList<>();
+        machinePanels = new ArrayList<>();
+        capacity = 10;
+        needsUpdate = false;
+        // Initialisation du JFrame pour l'inventaire
+        inventoryFrame = new JFrame("Inventaire");
+        inventoryFrame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+        inventoryFrame.setSize(800, 600);
+        inventoryFrame.add(this); // Ajoute ce JPanel à la fenêtre
+        inventoryFrame.setLocationRelativeTo(null); // Centre la fenêtre à l'écran
+
+        // Configuration de base du JPanel
+        setLayout(new BorderLayout());
+        setPreferredSize(new Dimension(800, 600));
+
+        // Création du panneau de contenu
+        contentPanel = new JPanel();
+        contentPanel.setLayout(new GridBagLayout());
+        contentPanel.setBackground(new Color(50, 50, 50));
+
+        // Panneau de défilement pour contenir les ressources et les machines
+        scrollPane = new JScrollPane(contentPanel);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
         // Initialisation du bouton dans Inventory
         invBtn = new Button(inventoryImage, 1450, -12, 65, 70, "");
+
+        add(scrollPane, BorderLayout.CENTER);
+        renderContent();
     }
-    
-    /**
-     * Méthode qui renvoie la valeur bouléenne de l'affichage de l'inventaire.
-     * 
-     * @return isVisible si l'inventaire doit être affiché ou pas.
-     */
-    public boolean isVisible() {
-        return isVisible;
+
+    public ArrayList<Resource> getResources() {
+        return resources;
     }
 
     public Button getInvBtn() {
         return invBtn;
     }
 
-    public  ArrayList<Resource> getRessources(){
-        return resources ;
+    public List<Machine> getMachines() {
+        return machineList;
+    }
+
+    public boolean isFull() {
+        return resources.size() >= capacity;
+    }
+
+    public Machine getMachineByType(String machineType) {
+        for (Machine machine : machineList) {
+            if (machine.getType().equals(machineType)) {
+                return machine;
+            }
+        }
+        return null;  // Retourne null si aucune machine n'a le type spécifié.
     }
 
     /**
      * Ajoute une ressource à l'inventaire.
-     *
+     * 
      * @param resource La ressource à ajouter.
      */
     public void addResource(Resource resource) {
+        resource.initializeResizedImage(80, 80); // Redimensionne une fois à 80x80
+        for (Resource res : resources) {
+            if (res.getName().equals(resource.getName())) {
+                res.increaseNumber(1);
+                markNeedsUpdate();
+                return;
+            }
+        }
         resources.add(resource);
+        markNeedsUpdate();
     }
 
     /**
-     * Méthode qui affiche ou pas l'inventaire.
-     */
-    public void toggleVisibility(){
-        isVisible = !isVisible;
-    }
-
-    /**
-     * Méthode pour afficher/masquer l'inventaire en fonction du clic sur le bouton.
-     *
-     * @param mouseX Position X du clic de la souris.
-     * @param mouseY Position Y du clic de la souris.
-     */
-    public void handleButtonClick(int mouseX, int mouseY) {
-        if (invBtn.isClicked(mouseX, mouseY)) {
-            isVisible = !isVisible; // Bascule l'état d'affichage
-        }
-    }
-
-    /**
-     * Méthode qui renvoie si l'inventaire est rempli ou non.
+     * Ajoute une machine à l'inventaire.
      * 
-     * @return true si la taille de 'resources' est supérieure ou égale à capacity, sinon false.
+     * @param machine La machine à ajouter.
      */
-    public boolean isFull(){
-        return resources.size() >= capacity;
+    public void addMachine(Machine machine) {
+        if (machine != null) {
+            String machineType = machine.getClass().getSimpleName();
+            machines.put(machineType, machines.getOrDefault(machineType, 0) + 1);
+            machineList.add(machine);
+            markNeedsUpdate();
+        }
     }
 
     /**
-     * Méthode pour dessiner l'inventaire et le bouton.
-     *
-     * @param gc Le contexte graphique utilisé pour dessiner.
+     * Met à jour le contenu affiché dans le panneau.
      */
-    public void render(Graphics gc) {
-        if (isVisible) {
-            // Arrière-plan semi-transparent de l'inventaire
-            gc.setColor(new Color(50, 50, 50, 200)); // Fond semi-transparent
-            gc.fillRect(x, y, width, height);
-    
-            // Bordure de l'inventaire
-            gc.setColor(Color.WHITE);
-            gc.drawRect(x, y, width, height);
-    
-            // Titre "Inventaire" en haut de l'inventaire
-            gc.setColor(Color.WHITE);
-            gc.setFont(new Font("Arial", Font.BOLD, 18));
-            String title = "Inventaire";
-            int titleWidth = gc.getFontMetrics().stringWidth(title);
-            gc.drawString(title, x + (width - titleWidth) / 2, y + 25); // Centré en haut
-    
-            // Bouton "Fermer" à droite de l'inventaire
-            int buttonWidth = 80;
-            int buttonHeight = 30;
-            int buttonX = x + width - buttonWidth - 10; // Espace de 10 pixels du bord
-            int buttonY = y + 10; // Juste en dessous du titre
-    
-            // Dessiner le bouton "Fermer"
-            gc.setColor(new Color(255, 0, 0, 150)); // Couleur rouge semi-transparente
-            gc.fillRect(buttonX, buttonY, buttonWidth, buttonHeight);
-            gc.setColor(Color.WHITE);
-            gc.drawRect(buttonX, buttonY, buttonWidth, buttonHeight);
-            gc.drawString("Fermer", buttonX + 20, buttonY + 20); // Centrer le texte
-    
-            // Définir un espacement et la taille des ressources
-            int padding = 10;
-            int resourceSize = 50; // Taille des icônes de ressource
-            int startX = x + padding;
-            int startY = y + padding + 40; // Un peu plus bas pour faire de la place pour le titre et le bouton
-            int currentX = startX;
-            int currentY = startY;
-    
-            // Nombre maximum de colonnes basé sur la largeur de l'inventaire
-            int maxCols = (width - 2 * padding) / (resourceSize + padding);
-            int currentCol = 0;
-    
-            // Afficher les ressources dans une grille
-            for (Resource resource : resources) {
-                // Dessiner les bordures des cases
-                gc.setColor(Color.GRAY);
-                gc.drawRect(currentX, currentY, resourceSize, resourceSize); // Case de ressource
-    
-                // Dessiner l'icône de la ressource à l'intérieur de la case
-                gc.drawImage(resource.getImage(), currentX + 1, currentY + 1, resourceSize - 2, resourceSize - 2, null); // Avec un léger espace
-    
-                // Afficher le nom de la ressource sous l'icône
-                gc.setColor(Color.WHITE);
-                gc.setFont(new Font("Arial", Font.PLAIN, 12));
-                gc.drawString(resource.getName(), currentX, currentY + resourceSize + 15);
-    
-                // Afficher la rareté sous le nom
-                gc.drawString("Rareté: " + resource.getRarity(), currentX, currentY + resourceSize + 30);
-    
-                // Mettre à jour la position pour la prochaine ressource
-                currentX += resourceSize + padding;
-                currentCol++;
-    
-                if (currentCol >= maxCols) {
-                    currentCol = 0;
-                    currentX = startX;
-                    currentY += resourceSize + 40; // Passer à la ligne suivante
-                }
+    public void renderContent() {
+        if (!needsUpdate) {
+            return;
+        }
+        needsUpdate = false;
+
+        contentPanel.removeAll();
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+
+        // Affichage des ressources
+        int panelIndex = 0;
+        for (Resource resource : resources) {
+            JPanel panel;
+            if (panelIndex < resourcePanels.size()) {
+                panel = resourcePanels.get(panelIndex);
+                updateResourcePanel(panel, resource);
+            } else {
+                panel = createResourcePanel(resource);
+                resourcePanels.add(panel);
             }
-    
-            // Zone d'informations sur la ressource sélectionnée
-            if (selectedResource != null) {
-                int infoBoxX = x + width + padding;
-                int infoBoxY = y + padding;
-                int infoBoxWidth = 200;
-                int infoBoxHeight = 100;
-    
-                // Dessiner une box pour les infos
-                gc.setColor(new Color(0, 0, 0, 150));
-                gc.fillRect(infoBoxX, infoBoxY, infoBoxWidth, infoBoxHeight);
-                gc.setColor(Color.WHITE);
-                gc.drawRect(infoBoxX, infoBoxY, infoBoxWidth, infoBoxHeight);
-    
-                // Afficher le nom de la ressource sélectionnée
-                gc.setFont(new Font("Arial", Font.BOLD, 14));
-                gc.drawString("Nom: " + selectedResource.getName(), infoBoxX + 10, infoBoxY + 20);
-    
-                // Afficher la rareté
-                gc.drawString("Rareté: " + selectedResource.getRarity(), infoBoxX + 10, infoBoxY + 40);
+            contentPanel.add(panel, gbc);
+            gbc.gridx++;
+            if (gbc.gridx >= 4) {
+                gbc.gridx = 0;
+                gbc.gridy++;
+            }
+            panelIndex++;
+        }
+
+        // Affichage des machines
+        gbc.gridx = 0;
+        gbc.gridy++;
+        panelIndex = 0;
+        for (Machine machine : machineList) {
+            JPanel panel;
+            if (panelIndex < machinePanels.size()) {
+                panel = machinePanels.get(panelIndex);
+                updateMachinePanel(panel, machine);
+            } else {
+                panel = createMachinePanel(machine);
+                machinePanels.add(panel);
+            }
+            contentPanel.add(panel, gbc);
+            gbc.gridx++;
+            if (gbc.gridx >= 4) {
+                gbc.gridx = 0;
+                gbc.gridy++;
+            }
+            panelIndex++;
+        }
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    /**
+     * Crée un panneau Swing pour une ressource.
+     */
+    private JPanel createResourcePanel(Resource resource) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setPreferredSize(new Dimension(100, 120));
+        panel.setBackground(new Color(70, 70, 70));
+        panel.setBorder(BorderFactory.createLineBorder(Color.WHITE, 1));
+
+        JLabel quantityLabel = new JLabel("Quantité: " + resource.getNumber(), JLabel.CENTER);
+        quantityLabel.setForeground(Color.WHITE);
+        JLabel imageLabel = new JLabel(new ImageIcon(resource.getResizedImage()));
+        JLabel nameLabel = new JLabel(resource.getName(), JLabel.CENTER);
+        nameLabel.setForeground(Color.WHITE);
+
+        panel.add(quantityLabel, BorderLayout.NORTH);
+        panel.add(imageLabel, BorderLayout.CENTER);
+        panel.add(nameLabel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    /**
+     * Met à jour un panneau existant pour une ressource.
+     */
+    private void updateResourcePanel(JPanel panel, Resource resource) {
+        JLabel quantityLabel = (JLabel) panel.getComponent(0);
+        JLabel imageLabel = (JLabel) panel.getComponent(1);
+        JLabel nameLabel = (JLabel) panel.getComponent(2);
+
+        quantityLabel.setText("Quantité: " + resource.getNumber());
+        imageLabel.setIcon(new ImageIcon(resource.getResizedImage()));
+        nameLabel.setText(resource.getName());
+    }
+
+    /**
+     * Crée un panneau Swing pour une machine.
+     */
+    private JPanel createMachinePanel(Machine machine) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setPreferredSize(new Dimension(100, 120));
+        panel.setBackground(new Color(70, 70, 70));
+        panel.setBorder(BorderFactory.createLineBorder(Color.WHITE, 1));
+
+        JLabel quantityLabel = new JLabel("Quantité: " + machines.get(machine.getClass().getSimpleName()), JLabel.CENTER);
+        quantityLabel.setForeground(Color.WHITE);
+        JLabel imageLabel = new JLabel(new ImageIcon(machine.getImage()));
+        JLabel typeLabel = new JLabel(machine.getClass().getSimpleName(), JLabel.CENTER);
+        typeLabel.setForeground(Color.WHITE);
+
+        panel.add(quantityLabel, BorderLayout.NORTH);
+        panel.add(imageLabel, BorderLayout.CENTER);
+        panel.add(typeLabel, BorderLayout.SOUTH);
+
+         // Écouteur de clic sur le panneau
+        /*panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                handleMachineClick(machine); // Gérer le clic sur cette machine
+            }
+        });*/
+
+        return panel;
+    }
+
+    /**
+     * Gère le clic sur une machine dans l'inventaire.
+     
+    private void handleMachineClick(Machine machine) {
+        // Notifier GameWindow pour tenter de placer la machine
+        interactionHandler.placeMachineFromInventory(machine);
+    }*/
+
+    /**
+     * Met à jour un panneau existant pour une machine.
+     */
+    private void updateMachinePanel(JPanel panel, Machine machine) {
+        JLabel quantityLabel = (JLabel) panel.getComponent(0);
+        JLabel imageLabel = (JLabel) panel.getComponent(1);
+        JLabel typeLabel = (JLabel) panel.getComponent(2);
+
+        quantityLabel.setText("Quantité: " + machines.get(machine.getClass().getSimpleName()));
+        imageLabel.setIcon(new ImageIcon(machine.getImage()));
+        typeLabel.setText(machine.getClass().getSimpleName());
+    }
+
+    /**
+     * Indique qu'une mise à jour est nécessaire.
+     */
+    public void markNeedsUpdate() {
+        needsUpdate = true;
+    }
+
+    /**
+     * Ouvre ou ferme l'inventaire.
+     */
+    public void toggleVisibility() {
+        if (inventoryFrame.isVisible()) {
+            inventoryFrame.setVisible(false);
+        } else {
+            renderContent();
+            inventoryFrame.setVisible(true);
+        }
+    }
+
+    public boolean hasMachine(String machineType) {
+        for (Machine machine : machineList) {
+            if (machine.getType() == machineType){
+                return true ;
             }
         }
-    }  
+        return false ;
+    }
 
+    public boolean removeMachineFromInventory(Machine machine) {
+        if (machineList.contains(machine)) {
+            machineList.remove(machine);
+            String machineType = machine.getClass().getSimpleName();
+            machines.put(machineType, machines.get(machineType) - 1);
+    
+            if (machines.get(machineType) <= 0) {
+                machines.remove(machineType); // Supprimer le type si la quantité est 0
+            }
+    
+            markNeedsUpdate();
+            return true;
+        }
+        return false;
+    }
+
+    public void removeResource(String resourceName, int quantity) {
+        for (Resource resource : resources) {
+            if (resource.getName().equals(resourceName) && resource.getNumber() >= quantity) {
+                resource.reduceNumber(quantity);
+                if (resource.getNumber() == 0) {
+                    resources.remove(resource);
+                }
+                break;
+            }
+        }
+    }
 }

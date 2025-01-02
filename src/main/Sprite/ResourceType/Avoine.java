@@ -1,7 +1,8 @@
 package Sprite.ResourceType;
 
 public class Avoine extends Terre {
-    public Avoine(int x, int y, int width, int height, String imagePath) {
-        super("Avoine", 1, 2000, "Avoine Brute", x, y, width, height, imagePath);
+    private static String imagePath = "Resources/Avoine.jpg" ;
+    public Avoine() {
+        super("Avoine", 1, 2000, "Avoine Brute", 0, 0, imagePath,15);
     }
 }

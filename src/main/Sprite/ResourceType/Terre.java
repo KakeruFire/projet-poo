@@ -6,8 +6,8 @@ import Sprite.Resource;
 public abstract class Terre extends Resource {
     private String derivedProduct; // Produit dérivé (ex: "Farine" pour "Blé")
     
-    public Terre(String name, int rarity, int harvestTime, String derivedProduct, int x, int y, int width, int height, String imagePath) {
-        super(name, rarity, harvestTime, x, y, width, height, imagePath,1);
+    public Terre(String name, int rarity, int harvestTime, String derivedProduct, int x, int y, String imagePath,int price) {
+        super(name, rarity, harvestTime, x, y, imagePath,1,price);
         this.derivedProduct = derivedProduct;
     }
 

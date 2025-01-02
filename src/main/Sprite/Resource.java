@@ -1,7 +1,10 @@
 package Sprite;
 
 import java.awt.Graphics;
+import java.awt.image.BufferedImage;
+
 import Map.CellPanel ;
+import ui.ResourceLoader;
 
 public abstract class Resource extends Sprite {
     private String name;           // Nom de la ressource (ex: "Wood", "Stone")
@@ -13,8 +16,14 @@ public abstract class Resource extends Sprite {
     private long harvestingStartTime; // Temps de début de la récolte laborieuse
     private int number; // Nombre limite de ressource à un endroit
 
+    private BufferedImage resizedImage; // Image redimensionnée
+
+    private int price ;
+    private static final int width = 35 ;
+    private static final int height = 35 ;
+
     // Constructeur
-    public Resource(String name, int rarity, int harvestTime, int x, int y, int width, int height, String imagePath, int number) {
+    public Resource(String name, int rarity, int harvestTime, int x, int y, String imagePath, int number, int price) {
         super(imagePath, x * CellPanel.CELL_SIZE, y * CellPanel.CELL_SIZE, width, height);
         this.name = name;
         this.rarity = rarity;
@@ -23,6 +32,7 @@ public abstract class Resource extends Sprite {
         this.cooldownEndTime = 0;
         this.isHarvesting = false;
         this.number = number;
+        this.price = price ;
     }
 
     // Méthode pour collecter la ressource
@@ -112,6 +122,14 @@ public abstract class Resource extends Sprite {
         return number;
     }
 
+    public int getPrice() {
+        return price;
+    }
+
+    public String getImagePath() {
+        return this.getImagePath();
+    }
+
     public void setCooldownEndTime(long cooldownEndTime) {
         this.cooldownEndTime = cooldownEndTime;
     }
@@ -123,4 +141,31 @@ public abstract class Resource extends Sprite {
     public void setHarvesting(boolean isHarvesting) {
         this.isHarvesting = isHarvesting;
     }
+
+    public String getDescription() {
+        return name + " (Rarete: " + rarity + ", Disponible: " + number + ")";
+    }
+    
+    public void reduceNumber(int quantity) {
+        if (number >= quantity) {
+            number -= quantity;
+        } else {
+            throw new IllegalArgumentException("Quantité insuffisante pour effectuer cette opération.");
+        }
+    }
+    
+    public void increaseNumber(int quantity) {
+        number += quantity;
+    }
+    
+    public void initializeResizedImage(int targetWidth, int targetHeight) {
+        if (resizedImage == null && getImage() != null) {
+            resizedImage = ResourceLoader.resizeImage(getImage(), targetWidth, targetHeight);
+        }
+    }
+
+    public BufferedImage getResizedImage() {
+        return resizedImage;
+    }
+
 }

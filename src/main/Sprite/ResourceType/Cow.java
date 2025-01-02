@@ -1,8 +1,9 @@
 package Sprite.ResourceType;
 
 public class Cow extends Animal {
-    public Cow(int x, int y, int width, int height, String imagePath) {
-        super("Vache", 2, 5000, "Lait", 10000, x, y, width, height, imagePath);
+    private static String imagePath = "Resources/Cow.jpg" ;
+    public Cow() {
+        super("Vache", 2, 5000, "Lait", 10000, 25, 0, 0, imagePath);
     }
 
     @Override

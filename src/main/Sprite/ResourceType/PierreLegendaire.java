@@ -1,7 +1,8 @@
 package Sprite.ResourceType;
 
 public class PierreLegendaire extends Minerai {
-    public PierreLegendaire(int x, int y, int width, int height, String imagePath) {
-        super("Pierre Légendaire", 5, 8000, x, y, width, height, imagePath);
+    private static String imagePath = "Resources/LegendaryStone.jpg" ;
+    public PierreLegendaire() {
+        super("Pierre Légendaire", 5, 8000, 0, 0, imagePath,80);
     }
 }

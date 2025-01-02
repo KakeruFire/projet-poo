@@ -3,7 +3,7 @@ package Sprite;
 import java.util.ArrayList;
 
 import Map.CellPanel;
-import Map.Map;
+import Map.GameMap;
 import ui.Inventory;
 
 import java.awt.Graphics;
@@ -19,9 +19,10 @@ public class Factory extends Machine{
     private static String imagePath = "Buildings/Factory.png" ;
     private static int width = 40 ;
     private static int height = 40 ;
+    private static int price = 100 ;
 
     public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, int x, int y){
-        super("Factory", capacity, imagePath, x, y, width, height);
+        super("Factory", capacity, imagePath, x, y, width, height, price);
         this.productionTime = productionTime;
         this.timeLeft = 0;
         this.finalProduct = finalProduct;
@@ -86,7 +87,7 @@ public class Factory extends Machine{
     }
 
     @Override
-    public void update(Map map){
+    public void update(GameMap map){
         if(timeLeft > 0){
             timeLeft--;
             operate();
