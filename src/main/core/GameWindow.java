@@ -257,6 +257,7 @@ public class GameWindow {
         int newCellSize = Math.min(newSize.width / map.getCols(), newSize.height / map.getRows());
         CellPanel.setCellSize(newCellSize, sprites); // Hypothèse : une méthode statique pour ajuster la taille des cellules
         gamePanel.repaint(); // Repeindre après redimensionnement
+        statePanel.repaint();
     }
 
     public void start() {
