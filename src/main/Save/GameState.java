@@ -4,7 +4,7 @@ public class GameState {
     private AvatarState avatar;
     private ArrayList<ResourceState> resources;
     private ArrayList<MachineState> machines;
-    private MArketState market;
+    private MarketState market;
 
     // * Getters et setters
     

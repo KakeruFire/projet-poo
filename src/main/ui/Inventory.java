@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import Sprite.Machine;
 import Sprite.Resource;
@@ -30,7 +31,6 @@ public class Inventory extends JPanel {
     private Button invBtn; // Bouton pour ouvrir/fermer l'inventaire
     private boolean needsUpdate; // Indique si une mise à jour est nécessaire
 
-    
     /**
      * Constructeur de la classe Inventory.
      */
@@ -82,6 +82,10 @@ public class Inventory extends JPanel {
         return machineList;
     }
 
+    public void setResources(ArrayList<Resource> resources) {
+        this.resources = resources;
+    }
+
     public boolean isFull() {
         return resources.size() >= capacity;
     }
@@ -92,7 +96,7 @@ public class Inventory extends JPanel {
                 return machine;
             }
         }
-        return null;  // Retourne null si aucune machine n'a le type spécifié.
+        return null; // Retourne null si aucune machine n'a le type spécifié.
     }
 
     /**
@@ -232,7 +236,8 @@ public class Inventory extends JPanel {
         panel.setBackground(new Color(70, 70, 70));
         panel.setBorder(BorderFactory.createLineBorder(Color.WHITE, 1));
 
-        JLabel quantityLabel = new JLabel("Quantité: " + machines.get(machine.getClass().getSimpleName()), JLabel.CENTER);
+        JLabel quantityLabel = new JLabel("Quantité: " + machines.get(machine.getClass().getSimpleName()),
+                JLabel.CENTER);
         quantityLabel.setForeground(Color.WHITE);
         JLabel imageLabel = new JLabel(new ImageIcon(machine.getImage()));
         JLabel typeLabel = new JLabel(machine.getClass().getSimpleName(), JLabel.CENTER);
@@ -242,24 +247,28 @@ public class Inventory extends JPanel {
         panel.add(imageLabel, BorderLayout.CENTER);
         panel.add(typeLabel, BorderLayout.SOUTH);
 
-         // Écouteur de clic sur le panneau
-        /*panel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                handleMachineClick(machine); // Gérer le clic sur cette machine
-            }
-        });*/
+        // Écouteur de clic sur le panneau
+        /*
+         * panel.addMouseListener(new MouseAdapter() {
+         * 
+         * @Override
+         * public void mouseClicked(MouseEvent e) {
+         * handleMachineClick(machine); // Gérer le clic sur cette machine
+         * }
+         * });
+         */
 
         return panel;
     }
 
     /**
      * Gère le clic sur une machine dans l'inventaire.
-     
-    private void handleMachineClick(Machine machine) {
-        // Notifier GameWindow pour tenter de placer la machine
-        interactionHandler.placeMachineFromInventory(machine);
-    }*/
+     * 
+     * private void handleMachineClick(Machine machine) {
+     * // Notifier GameWindow pour tenter de placer la machine
+     * interactionHandler.placeMachineFromInventory(machine);
+     * }
+     */
 
     /**
      * Met à jour un panneau existant pour une machine.
@@ -295,11 +304,11 @@ public class Inventory extends JPanel {
 
     public boolean hasMachine(String machineType) {
         for (Machine machine : machineList) {
-            if (machine.getType() == machineType){
-                return true ;
+            if (machine.getType() == machineType) {
+                return true;
             }
         }
-        return false ;
+        return false;
     }
 
     public boolean removeMachineFromInventory(Machine machine) {
@@ -307,11 +316,11 @@ public class Inventory extends JPanel {
             machineList.remove(machine);
             String machineType = machine.getClass().getSimpleName();
             machines.put(machineType, machines.get(machineType) - 1);
-    
+
             if (machines.get(machineType) <= 0) {
                 machines.remove(machineType); // Supprimer le type si la quantité est 0
             }
-    
+
             markNeedsUpdate();
             return true;
         }

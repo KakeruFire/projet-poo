@@ -13,6 +13,7 @@ import ui.MachineSettingsUi;
 import ui.ResourceLoader;
 import Map.CellPanel;
 import Map.GameMap;
+import Save.AvatarState;
 
 public class Avatar extends Sprite {
     private int pixelX, pixelY; // Position en pixels pour animation fluide
@@ -33,12 +34,12 @@ public class Avatar extends Sprite {
     private Direction currentDirection; // Direction actuelle
     private boolean isMoving; // État de mouvement
 
-    private InteractionHandler interactionHandler ;
+    private InteractionHandler interactionHandler;
 
     public Avatar(String imagePath, int x, int y, int width, int height) {
         super(imagePath, x, y, width, height);
         this.money = 100;
-        
+
         this.pixelX = x * CellPanel.CELL_SIZE;
         this.pixelY = y * CellPanel.CELL_SIZE;
         this.targetX = pixelX;
@@ -321,9 +322,28 @@ public class Avatar extends Sprite {
     public boolean interactWithResource(Resource resource, ArrayList<Resource> resources) {
         return interactionHandler.interactWithResource(resource, resources);
     }
-    
-    /*public boolean placeMachineFromInventory(GameMap map, Machine machine, int targetCellX, int targetCellY) {
-        return interactionHandler.placeMachineFromInventory(map, machine, targetCellX, targetCellY);
-    }*/
 
+    /*
+     * public boolean placeMachineFromInventory(GameMap map, Machine machine, int
+     * targetCellX, int targetCellY) {
+     * return interactionHandler.placeMachineFromInventory(map, machine,
+     * targetCellX, targetCellY);
+     * }
+     */
+
+    // ! Méthodes de save
+    public AvatarState toState() {
+        return new AvatarState(
+                this.getMoney(),
+                new ArrayList<>(this.getInventory().getResources()), // Copie l'inventaire de l'avatar
+                this.getCellX(),
+                this.getCellY());
+    }
+
+    public void fromState(AvatarState state) {
+        this.money = state.getMoney();
+        this.inventory.setResources(new ArrayList<>(state.getInventory())); // Copie les ressources dans l'inventaire
+        this.setCellX(state.getCellX());
+        this.setCellY(state.getCellY());
+    }
 }

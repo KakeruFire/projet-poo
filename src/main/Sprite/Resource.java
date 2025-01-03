@@ -167,5 +167,4 @@ public abstract class Resource extends Sprite {
     public BufferedImage getResizedImage() {
         return resizedImage;
     }
-
 }
