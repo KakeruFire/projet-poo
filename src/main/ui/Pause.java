@@ -2,6 +2,8 @@ package ui;
 
 import java.util.ArrayList;
 
+import Save.GameState;
+
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.awt.*;
@@ -33,7 +35,10 @@ public class Pause {
         btnResume.setActionListener(() -> setPaused(false));
 
         btnSave = new Button(centerX, centerY, buttonWidth, buttonHeight, "Save");
-        btnSave.setActionListener(() -> System.out.println("Game saved! (Feature not implemented yet)"));
+        btnSave.setActionListener(() -> {
+            GameState gs = createGameState();
+            SaveGame.SaveGame(gs);
+        });
 
         btnQuit = new Button(centerX, centerY + 60, buttonWidth, buttonHeight, "Quit");
         btnQuit.setActionListener(() -> System.exit(0));
