@@ -78,6 +78,10 @@ public class Avatar extends Sprite {
         return money;
     }
 
+    public void setMoney (int money){
+        this.money=money;
+    }
+
     // Définir un chemin à suivre
     public void setPath(GameMap map, int targetCellX, int targetCellY) {
         List<Direction> path = findPathDijkstra(map, getCellX(), getCellY(), targetCellX, targetCellY);

@@ -14,23 +14,23 @@ public class MarketUi extends JFrame {
     private JPanel craftPanel;
 
     private CraftingPanelManager craftingPanel; 
+    private SellingPanelManager sellingPanel; 
+    private BuyingPanelManager buyingPanel ;
     private JPanel sellPanel;
     private JPanel buyPanel;
 
     private CardLayout cardLayout;
     private JLabel moneyLabel;
 
-    private int money;
     private List<Resource> resources;
     private Inventory inventory ;
+    private final Avatar avatar ;
 
     public MarketUi(Avatar avatar, Market market, List<Resource> resources) {
         super("Market");
-    
+        this.avatar = avatar ;
         setUndecorated(true);
         this.inventory = avatar.getInventory() ;
-        this.money = avatar.getMoney();
-        this.resources= ResourceFactory.getAllResources();
         System.out.println("Resources loaded: " + resources.size());
     
         // Configuration de la fenêtre principale
@@ -43,10 +43,12 @@ public class MarketUi extends JFrame {
         cardLayout = new CardLayout();
         mainPanel.setLayout(cardLayout);
         this.craftingPanel = new CraftingPanelManager(inventory);
+        this.sellingPanel = new SellingPanelManager(inventory, avatar,this) ;
+        this.buyingPanel = new BuyingPanelManager(avatar,inventory,this) ;
     
         craftPanel = craftingPanel.createCraftPanel();
-        sellPanel = createSimplePanel("Sell Section");
-        buyPanel = createBuyPanel(); // Associer la méthode correcte
+        sellPanel = sellingPanel.createSellingPanel() ;
+        buyPanel = buyingPanel.createBuyPanel(); // Associer la méthode correcte
     
         mainPanel.add(craftPanel, "Craft");
         mainPanel.add(sellPanel, "Sell");
@@ -70,7 +72,7 @@ public class MarketUi extends JFrame {
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setForeground(Color.WHITE);
 
-        moneyLabel = new JLabel("Coins: " + money, SwingConstants.LEFT);
+        moneyLabel = new JLabel("Coins: " + avatar.getMoney(), SwingConstants.LEFT);
         moneyLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         moneyLabel.setForeground(Color.WHITE);
 
@@ -101,111 +103,14 @@ public class MarketUi extends JFrame {
 
         return headerPanel;
     }
-    
 
-    private JPanel createSimplePanel(String title) {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
-
-        JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
-        panel.add(titleLabel, BorderLayout.CENTER);
-
-        return panel;
+    public void updateMoney() {
+        moneyLabel.setText("Coins: " + avatar.getMoney());
     }
 
-    public void updateMoney(int newMoney) {
-        this.money = newMoney;
-        moneyLabel.setText("Coins: " + money);
-    }
-
-    private JPanel createBuyPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
-    
-        JLabel titleLabel = new JLabel("Buy Items", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
-        panel.add(titleLabel, BorderLayout.NORTH);
-    
-        JPanel gridPanel = new JPanel();
-        gridPanel.setLayout(new GridLayout(0, 4, 5, 5)); // 4 colonnes avec marges réduites
-    
-        // Ajouter les ressources disponibles à l'achat
-        for (Resource resource : resources) {
-            resource.initializeResizedImage(80, 80); // Ajout du redimensionnement
-            JPanel resourcePanel = new JPanel();
-            resourcePanel.setLayout(new BorderLayout());
-            resourcePanel.setPreferredSize(new Dimension(100, 120)); // Taille compacte des cellules
-    
-            JLabel imageLabel = new JLabel(new ImageIcon(resource.getResizedImage()));
-            imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-            resourcePanel.add(imageLabel, BorderLayout.CENTER);
-    
-            JLabel nameLabel = new JLabel(resource.getName(), SwingConstants.CENTER);
-            resourcePanel.add(nameLabel, BorderLayout.NORTH);
-    
-            JButton buyButton = new JButton("Buy");
-            buyButton.addActionListener(e -> {
-                if (money >= resource.getPrice()) {
-                    if (!inventory.isFull()) {
-                        money -= resource.getPrice();
-                        updateMoney(money);
-                        inventory.addResource(resource);
-                        craftingPanel.refreshCraftingPanel();
-                        JOptionPane.showMessageDialog(this, "You bought: " + resource.getName());
-                    } else {
-                        JOptionPane.showMessageDialog(this, "Your inventory is full!");
-                    }
-                } else {
-                    JOptionPane.showMessageDialog(this, "Not enough money!");
-                }
-            });
-    
-            resourcePanel.add(buyButton, BorderLayout.SOUTH);
-            gridPanel.add(resourcePanel);
-        }
-    
-        // Ajouter une option pour acheter une récolteuse
-        JPanel collectorPanel = new JPanel();
-        collectorPanel.setLayout(new BorderLayout());
-        collectorPanel.setPreferredSize(new Dimension(100, 120)); // Taille compacte des cellules
-    
-        JLabel collectorImageLabel = new JLabel(new ImageIcon("path/to/collector/image.png")); // Remplacer par l'image réelle
-        collectorImageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        collectorPanel.add(collectorImageLabel, BorderLayout.CENTER);
-    
-        JLabel collectorNameLabel = new JLabel("Collector", SwingConstants.CENTER);
-        collectorPanel.add(collectorNameLabel, BorderLayout.NORTH);
-    
-        JButton collectorBuyButton = new JButton("Buy");
-        collectorBuyButton.addActionListener(e -> {
-            int collectorPrice = 50; // Définir le prix de la récolteuse
-            if (money >= collectorPrice) {
-                if (!inventory.isFull()) {
-                    money -= collectorPrice;
-                    updateMoney(money);
-    
-                    // Ajouter une nouvelle récolteuse à l'inventaire
-                    Collector collector = new Collector(null, 10, 0, 0); // Ajuster les paramètres si nécessaire
-                    inventory.addMachine(collector);
-                    JOptionPane.showMessageDialog(this, "You bought a Collector!");
-                } else {
-                    JOptionPane.showMessageDialog(this, "Your inventory is full!");
-                }
-            } else {
-                JOptionPane.showMessageDialog(this, "Not enough money!");
-            }
-        });
-    
-        collectorPanel.add(collectorBuyButton, BorderLayout.SOUTH);
-        gridPanel.add(collectorPanel);
-    
-        // Ajouter une barre de défilement pour le panneau des achats
-        JScrollPane scrollPane = new JScrollPane(gridPanel);
-        scrollPane.setPreferredSize(new Dimension(600, 400)); // Taille fixe de la grille
-        panel.add(scrollPane, BorderLayout.CENTER);
-    
-        return panel;
+    public void refreshPanel(){
+        this.craftingPanel.refreshCraftingPanel();
+        this.sellingPanel.refreshSellingPanel();
     }
         
 }
