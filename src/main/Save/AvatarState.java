@@ -2,12 +2,13 @@ package Save;
 
 import java.util.ArrayList;
 import Sprite.Resource;
+import ui.Inventory;
 
 public class AvatarState {
     private int cellX, cellY, money;
-    private ArrayList<Resource> inventory;
+    private Inventory inventory;
 
-    public AvatarState(int money, ArrayList<Resource> inventory, int cellX, int cellY) {
+    public AvatarState(int money, Inventory inventory, int cellX, int cellY) {
         this.money = money;
         this.inventory = inventory;
         this.cellX = cellX;
@@ -15,7 +16,7 @@ public class AvatarState {
     }
     
     // * Getters
-    public ArrayList<Resource> getInventory() {
+    public Inventory getInventory() {
         return inventory;
     }
     
@@ -32,7 +33,7 @@ public class AvatarState {
     }
 
     // * Setters
-    public void setInventory(ArrayList<Resource> inventory) {
+    public void setInventory(Inventory inventory) {
         this.inventory = inventory;
     }
 
@@ -50,10 +51,10 @@ public class AvatarState {
 
     // * Méthodes pour l'inventaire
     public void addResourceToInventory(Resource resource) {
-        this.inventory.add(resource);
+        this.inventory.addResource(resource);
     }
 
-    public boolean removeResourceFromInventory(Resource resource) {
-        return this.inventory.remove(resource);
+    public void removeResourceFromInventory(Resource resource) {
+        this.inventory.removeResource(resource.getName(), 1);
     }
 }

@@ -2,7 +2,12 @@ package ui;
 
 import java.util.ArrayList;
 
+import Save.AvatarState;
 import Save.GameState;
+import Save.MarketState;
+import Save.ResourceState;
+import Save.SaveGame;
+import Sprite.Resource;
 
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -37,7 +42,7 @@ public class Pause {
         btnSave = new Button(centerX, centerY, buttonWidth, buttonHeight, "Save");
         btnSave.setActionListener(() -> {
             GameState gs = createGameState();
-            SaveGame.SaveGame(gs);
+            SaveGame.saveGame(gs);
         });
 
         btnQuit = new Button(centerX, centerY + 60, buttonWidth, buttonHeight, "Quit");

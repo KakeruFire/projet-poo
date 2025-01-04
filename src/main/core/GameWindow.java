@@ -13,6 +13,10 @@ import ui.Pause;
 import ui.MachineSettingsUi;
 import Map.CellPanel;
 import Map.GameMap;
+import Save.AvatarState;
+import Save.GameState;
+import Save.MarketState;
+import Save.ResourceState;
 
 import javax.swing.*;
 
@@ -230,4 +234,35 @@ public class GameWindow {
         }
     }
 
+    // ! Méthode de save
+    private GameState createGameState() {
+        GameState gameState = new GameState();
+
+        // Sauvegarder l'état de l'avatar
+        AvatarState avatarState = new AvatarState(avatar.getMoney(), avatar.getInventory(), avatar.getCellX(),
+                avatar.getCellY());
+        avatarState.setCellX(avatar.getCellX());
+        avatarState.setCellY(avatar.getCellY());
+        avatarState.setMoney(avatar.getMoney());
+        avatarState.setInventory(avatar.getInventory().stream().map(Resource::getName).toList());
+        gameState.setAvatar(avatarState);
+
+        // Sauvegarder les ressources
+        ArrayList<ResourceState> resourceStates = map.getResources().stream().map(resource -> {
+            ResourceState state = new ResourceState();
+            state.setType(resource.getType());
+            state.setX(resource.getX());
+            state.setY(resource.getY());
+            return state;
+        }).toList();
+        gameState.setResources(resourceStates);
+
+        // Sauvegarder le marché
+        MarketState marketState = new MarketState();
+        marketState.setX(map.getMarket().getX());
+        marketState.setY(map.getMarket().getY());
+        gameState.setMarket(marketState);
+
+        return gameState;
+    }
 }
