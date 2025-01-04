@@ -79,6 +79,10 @@ public class Avatar extends Sprite {
         return money;
     }
 
+    public void setMoney(int money) {
+        this.money = money;
+    }
+
     // Définir un chemin à suivre
     public void setPath(GameMap map, int targetCellX, int targetCellY) {
         List<Direction> path = findPathDijkstra(map, getCellX(), getCellY(), targetCellX, targetCellY);
@@ -323,6 +327,11 @@ public class Avatar extends Sprite {
         return interactionHandler.interactWithResource(resource, resources);
     }
 
+    public void setInventory(Inventory inventory2) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setInventory'");
+    }
+
     /*
      * public boolean placeMachineFromInventory(GameMap map, Machine machine, int
      * targetCellX, int targetCellY) {
@@ -330,20 +339,4 @@ public class Avatar extends Sprite {
      * targetCellX, targetCellY);
      * }
      */
-
-    // ! Méthodes de save
-    public AvatarState toState() {
-        return new AvatarState(
-                this.getMoney(),
-                new ArrayList<>(this.getInventory().getResources()), // Copie l'inventaire de l'avatar
-                this.getCellX(),
-                this.getCellY());
-    }
-
-    public void fromState(AvatarState state) {
-        this.money = state.getMoney();
-        this.inventory.setResources(new ArrayList<>(state.getInventory())); // Copie les ressources dans l'inventaire
-        this.setCellX(state.getCellX());
-        this.setCellY(state.getCellY());
-    }
 }

@@ -17,6 +17,7 @@ import Save.AvatarState;
 import Save.GameState;
 import Save.MarketState;
 import Save.ResourceState;
+import Save.SaveGame;
 
 import javax.swing.*;
 
@@ -67,6 +68,16 @@ public class GameWindow {
         initialize();
     }
 
+    public GameWindow() {
+        GameState loadedGameState = SaveGame.loadGame();
+        AvatarState avatarState = loadedGameState.getAvatar();
+        avatar = new Avatar("Avatar.png", avatarState.getCellX(), avatarState.getCellY(), 50, 50);
+        avatar.setMoney(avatarState.getMoney());
+        avatar.setInventory(avatarState.getInventory());
+        // Charger les autres éléments comme les ressources et le marché
+        initialize();
+    }
+
     private void initialize() {
         frame = new JFrame("La ferme en folie");
         frame.setUndecorated(true); // Désactiver le décorateur natif
@@ -84,6 +95,9 @@ public class GameWindow {
                 map.render(gc, avatar);
                 if (inv.isVisible()) {
                     inv.renderContent(); // Dessiner l'inventaire si c visible
+                }
+                if(pauseMenu.getIsPaused()){
+                    pauseMenu.render(gc);
                 }
             }
         };
@@ -232,37 +246,5 @@ public class GameWindow {
         } else {
             System.out.println("Cannot place machine here!");
         }
-    }
-
-    // ! Méthode de save
-    private GameState createGameState() {
-        GameState gameState = new GameState();
-
-        // Sauvegarder l'état de l'avatar
-        AvatarState avatarState = new AvatarState(avatar.getMoney(), avatar.getInventory(), avatar.getCellX(),
-                avatar.getCellY());
-        avatarState.setCellX(avatar.getCellX());
-        avatarState.setCellY(avatar.getCellY());
-        avatarState.setMoney(avatar.getMoney());
-        avatarState.setInventory(avatar.getInventory().stream().map(Resource::getName).toList());
-        gameState.setAvatar(avatarState);
-
-        // Sauvegarder les ressources
-        ArrayList<ResourceState> resourceStates = map.getResources().stream().map(resource -> {
-            ResourceState state = new ResourceState();
-            state.setType(resource.getType());
-            state.setX(resource.getX());
-            state.setY(resource.getY());
-            return state;
-        }).toList();
-        gameState.setResources(resourceStates);
-
-        // Sauvegarder le marché
-        MarketState marketState = new MarketState();
-        marketState.setX(map.getMarket().getX());
-        marketState.setY(map.getMarket().getY());
-        gameState.setMarket(marketState);
-
-        return gameState;
     }
 }

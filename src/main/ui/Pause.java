@@ -28,7 +28,7 @@ public class Pause {
         this.buttons = new ArrayList<>();
 
         BufferedImage image = ResourceLoader.loadImage("buttons/pause.png");
-        pauseBtn = new Button(image, 75, GameWindow.getHeightScreen()-20, 65, 70, "");
+        pauseBtn = new Button(image, GameWindow.getWidthScreen() - 50, GameWindow.getHeightScreen()-20, 65, 70, "");
         //new Button(100, statePanel.getHeight(), 120, 30, "");
 
         int buttonWidth = 200;
@@ -41,7 +41,7 @@ public class Pause {
 
         btnSave = new Button(centerX, centerY, buttonWidth, buttonHeight, "Save");
         btnSave.setActionListener(() -> {
-            GameState gs = createGameState();
+            GameState gs = new GameState();
             SaveGame.saveGame(gs);
         });
 

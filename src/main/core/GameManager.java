@@ -23,7 +23,10 @@ public class GameManager {
                     System.out.println("Nouvelle partie démarrée");
                     startGame();
                 }
-                case "Continue" -> System.out.println("Continuer une partie sauvegardée (non implémenté)");
+                case "Continue" -> {
+                    System.out.println("Continuer une partie sauvegardée (non implémenté)");
+                    startLoadedGame();
+                }
                 case "Settings" -> System.out.println("Afficher les paramètres (non implémenté)");
                 case "Quit" -> {
                     System.out.println("Quitter le jeu");
@@ -39,5 +42,10 @@ public class GameManager {
         Avatar hero = new Avatar("Avatar/stay.png", 0, 0, 100, 20);
         GameWindow gameWindow = new GameWindow(hero);
         gameWindow.start();
+    }
+
+    private static void startLoadedGame(){
+        GameWindow gW = new GameWindow();
+        gW.start();
     }
 }

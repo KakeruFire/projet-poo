@@ -14,6 +14,12 @@ public class GameState {
         this.resources = r;
     }
 
+    public GameState(){
+        this.avatar = null;
+        this.market = null;
+        this.resources = new ArrayList<ResourceState>();
+    }
+
     // * Getters et setters
     public AvatarState getAvatar() {
         return avatar;
