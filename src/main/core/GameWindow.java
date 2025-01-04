@@ -8,6 +8,7 @@ import Sprite.Machine;
 import Sprite.Resource;
 import Sprite.ResourceType.Wood;
 import ui.Inventory; // Pour afficher l'inventaire
+import ui.MachineInventoryUi;
 import ui.MachineSettingsUi;
 import Map.CellPanel;
 import Map.GameMap;
@@ -145,32 +146,32 @@ public class GameWindow {
                 }
             }
             // Vérification du marché
-        Market market = map.getMarket();
-        if (map.isMarketAdjacent(avatar.getCellX(), avatar.getCellY(), market.getCellX(), market.getCellY())) {
-            market.openMarket();
-        } else {
-            market.closeMarket();
-        }
+            Market market = map.getMarket();
+            if (map.isMarketAdjacent(avatar.getCellX(), avatar.getCellY(), market.getCellX(), market.getCellY())) {
+                market.openMarket();
+            } else {
+                market.closeMarket();
+            }
         
             // Vérifier si une machine a été cliquée
             for (Machine machine : map.getMachines()) {
-                if (machine.getX() == cellX && machine.getY() == cellY && avatar.isAdjacentTo(cellX, cellY)) {
+                if (machine.getCellX() == cellX && machine.getCellY() == cellY && avatar.isAdjacentTo(cellX, cellY)) {
                     System.out.println("Machine trouvée : " + machine.getClass().getSimpleName());
-                    if (machine instanceof Collector collector) {
-                        System.out.println("Action sur un Collector.");
-                        collector.operate(); // Opérer la récolte
-                    } else if (machine instanceof Factory factory) {
-                        System.out.println("Action sur une Factory.");
-                        factory.operate(); // Démarrer la production
-                        factory.transferAllTo(inv, factory.getFinalProduct()); // Transfert des produits au joueur
-                    }
-                    gamePanel.repaint();
-                    return; // Sortir après traitement
+
+                    // Afficher l'inventaire de la machine
+                    JFrame inventoryFrame = new JFrame("Inventaire de la Machine");
+                    inventoryFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+                    inventoryFrame.setSize(300, 400);
+                    inventoryFrame.setLocationRelativeTo(frame);
+
+                    MachineInventoryUi machineInventoryUi = new MachineInventoryUi(machine);
+                    inventoryFrame.add(machineInventoryUi);
+
+                    inventoryFrame.setVisible(true);
+                    return; // Sortir après avoir trouvé et traité la machine
                 }
             }
-        
-            // Aucune ressource ni machine n'a été trouvée
-            System.out.println("Aucun élément interactif trouvé à (" + cellX + ", " + cellY + ").");
+
         }   
 
         private void handleMouseClickMove(MouseEvent e) {
@@ -224,17 +225,6 @@ public class GameWindow {
     
         public static Inventory getInv() {
             return inv;
-    }
-
-    /**
-     * Tente de placer une machine à la position actuelle de l'avatar.
-     */
-    public static void attemptToPlaceMachine(Avatar avatar, GameMap gameMap, int x, int y, Machine machine) {
-        if (gameMap.isAdjacentToResource( avatar.getCellX(), avatar.getCellY()) && gameMap.canWalk(x, y)) {
-            gameMap.placeMachine(machine,x, y);
-        } else {
-            System.out.println("Cannot place machine here!");
-        }
     }
 
 }

@@ -9,6 +9,8 @@ import Sprite.* ;
 import Sprite.ResourceType.Wood;
 import core.Direction;
 import core.GameWindow;
+import ui.Inventory;
+import Sprite.ResourceType.Chicken;
 import Sprite.ResourceType.Fruit;
 
 public class GameMap { 
@@ -85,6 +87,31 @@ public class GameMap {
             resources.add(test);
             resources.add(ressource); // Ajouter la ressource à la liste
         }
+        Resource pouletemp = new Chicken () ;
+        pouletemp.setCellX(6) ;
+        pouletemp.setCellY(7) ;
+        resources.add(pouletemp) ;
+
+        Machine collector = new Collector (pouletemp, 10, 0, 0) ;
+        machines.add(collector) ;
+        boolean placed = false;
+
+    // Vérifie les cases adjacentes pour trouver un emplacement vide
+    for (Direction direction : Direction.values()) {
+        int adjacentX = pouletemp.getCellX() + direction.getDeltaX();
+        int adjacentY = pouletemp.getCellY() + direction.getDeltaY();
+
+        if (isValidCell(adjacentX, adjacentY) && isCellEmpty(adjacentX, adjacentY)) {
+            collector.setPositionInCells(adjacentX, adjacentY);
+            machines.add(collector);
+            placed = true;
+            break;
+        }
+    }
+
+    if (!placed) {
+        System.out.println("Aucune case adjacente libre pour placer la machine.");
+    }
     }
 
 
@@ -126,16 +153,32 @@ public class GameMap {
         return true;
     }
 
-    public boolean placeMachine(Machine machine, int x, int y){
-        if (isCellEmpty(x, y)){
-            machine.setX(x);
-            machine.setY(y);
+    public boolean placeMachineFromInventory(Machine machine, Inventory inventory) {
+    int avatarX = avatar.getCellX();
+    int avatarY = avatar.getCellY();
+
+    // Vérifie si l'avatar est adjacent à une ressource
+    if (isAdjacentToResource(avatarX, avatarY)) {
+        // Vérifie si la cellule de l'avatar est vide
+        if (isCellEmpty(avatarX, avatarY)) {
+            // Place la machine sur la cellule de l'avatar
+            machine.setPositionInCells(avatarX, avatarY);
             machines.add(machine);
+
+            // Retire la machine de l'inventaire
+            inventory.removeMachine(machine);
+
+            System.out.println("Machine placée avec succès à (" + avatarX + ", " + avatarY + ").");
             return true;
         } else {
-            return false;
+            System.out.println("La cellule est déjà occupée.");
         }
+    } else {
+        System.out.println("Aucune ressource adjacente pour placer la machine.");
     }
+    return false;
+}
+
 
     public void addResource(Resource resource){
         resources.add(resource);
@@ -154,6 +197,11 @@ public class GameMap {
 
         if (market != null) {
             market.render(gc);
+        }
+
+        // Rendu des machines
+        for (Machine machine : machines) {
+            machine.render(gc);
         }
 
         hero.render(gc);

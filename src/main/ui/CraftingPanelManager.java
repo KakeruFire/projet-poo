@@ -1,7 +1,8 @@
 package ui;
 
 import javax.swing.*;
-import Sprite.RecipeManager;
+
+import Sprite.RecipeBook;
 import Sprite.Resource;
 import java.awt.*;
 import java.awt.event.ActionListener;
@@ -93,7 +94,7 @@ public class CraftingPanelManager {
     private ActionListener createCraftActionListener() {
         return e -> {
             if (selectedResource1 != null && selectedResource2 != null) {
-                Resource result = RecipeManager.craft(selectedResource1, selectedResource2);
+                Resource result = RecipeBook.craft(selectedResource1, selectedResource2);
                 if (result != null) {
                     inventory.removeResource(selectedResource1.getName(), 10);
                     inventory.removeResource(selectedResource2.getName(), 10);

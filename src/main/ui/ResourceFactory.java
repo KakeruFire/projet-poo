@@ -29,6 +29,7 @@ public class ResourceFactory {
             resources.add(new PoissonCommun());
             resources.add(new PoissonRare());
             resources.add(new PoissonLegendaire()) ;
+            resources.add(new Water()) ;
 
         System.out.println("Nombre de ressources ajoutées : " + resources.size());
         return resources;
@@ -43,6 +44,8 @@ public class ResourceFactory {
                 return new Chicken();
             case "Bee":
                 return new Bee();
+            case "Bread" :
+                return new Bread() ;
     
             // Ressources de la Terre
             case "Ble":

@@ -102,11 +102,10 @@ public class Avatar extends Sprite {
         }
     }
 
-    public boolean isAdjacentTo(int targetX, int targetY) {
-        int dx = Math.abs(getX() - targetX);
-        int dy = Math.abs(getY() - targetY);
-        return dx <= 1 && dy <= 1;
+    public boolean isAdjacentTo(int cellX, int cellY) {
+        return Math.abs(cellX - this.getCellX()) + Math.abs(cellY - this.getCellY()) == 1;
     }
+    
 
     // Méthode pour retirer de l'argent
     public boolean removeMoney(int amount) {

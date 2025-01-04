@@ -34,45 +34,40 @@ public class Factory extends Machine{
     }
 
     @Override
-    public void operate(){
-        if (timeLeft > 0){
-            System.out.println("Produc en cours");
+    public void operate() {
+        if (timeLeft > 0) {
+            System.out.println("Production en cours...");
             return;
         }
-        if(produce()){
-            consume();
+        if (canProduce()) {
+            consumeResources();
             addResource(finalProduct);
             timeLeft = productionTime;
             System.out.println("Production terminée : " + finalProduct.getName());
         } else {
-            System.out.println("Pas assez d'ingrédients pour produire " + finalProduct.getName());
+            System.out.println("Ressources insuffisantes pour produire " + finalProduct.getName());
         }
     }
 
-    private boolean produce(){
+    private void consumeResources() {
+        for (Resource r : requiredResources) {
+            getInv().removeIf(invResource -> invResource.getName().equals(r.getName()));
+        }
+    }
+
+    private boolean canProduce() {
         for (Resource r : requiredResources) {
             int count = 0;
             for (Resource invResource : getInv()) {
-                if(invResource.getName().equals(r.getName())){
+                if (invResource.getName().equals(r.getName())) {
                     count++;
                 }
             }
-            if(count == 0){
-                return false; //Ressource manquante
+            if (count == 0) {
+                return false;
             }
         }
         return true;
-    }
-
-    private void consume(){
-        for (Resource r : requiredResources) {
-            for (int j = 0; j < getInv().size(); j++) {
-                if(getInv().get(j).getName().equals(r.getName())){
-                    getInv().remove(j);
-                    break; // Une seule ressource est consommé
-                }
-            }
-        }
     }
 
     @Override

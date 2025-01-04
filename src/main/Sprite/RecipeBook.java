@@ -1,28 +1,18 @@
-package Sprite;
+
+package Sprite ;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import ui.ResourceFactory;
 
 public class RecipeBook {
     private static List<Recipe> recipes = new ArrayList<>();
 
     static {
-        // Initialisation des recettes disponibles
-        addRecipe("Cake", "Blé", "Poule");
-        addRecipe("Bread", "Flour", "Water");
-        addRecipe("Potion", "Herbs", "Water");
-        // Ajoutez d'autres recettes ici
-    }
-
-    /**
-     * Ajoute une nouvelle recette au livre de recettes.
-     *
-     * @param result     Nom de la ressource résultante.
-     * @param resource1  Nom de la première ressource.
-     * @param resource2  Nom de la deuxième ressource.
-     */
-    public static void addRecipe(String result, String resource1, String resource2) {
-        recipes.add(new Recipe(result, resource1, resource2));
+        // Ajouter vos recettes ici
+        recipes.add(new Recipe("Cake", "Blé", "Poule"));
+        recipes.add(new Recipe("Bread", "Avoine", "Water")) ;
     }
 
     /**
@@ -42,12 +32,19 @@ public class RecipeBook {
         return null; // Pas de recette trouvée
     }
 
-    /**
-     * Retourne toutes les recettes disponibles.
-     *
-     * @return Liste des recettes.
-     */
-    public static List<Recipe> getAllRecipes() {
-        return new ArrayList<>(recipes);
+    public static Resource craft(Resource res1, Resource res2) {
+    if (res1 == null || res2 == null) {
+        return null; // Aucune ressource sélectionnée
     }
+
+    // Rechercher une recette correspondant aux deux ressources
+    String resultName = findRecipe(res1.getName(), res2.getName());
+    if (resultName != null) {
+        // Si une recette est trouvée, créer la ressource correspondante
+        return ResourceFactory.createResource(resultName); // Quantité initiale définie à 1
+    }
+
+    return null; // Aucune recette correspondante
+}
+
 }

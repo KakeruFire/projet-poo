@@ -57,7 +57,6 @@ public class MachineSettingsUi {
     public void handleInput(int inputIndex, ArrayList<Resource> adjacentResources) {
         if (inputIndex >= 0 && inputIndex < adjacentResources.size()) {
             Resource selectedResource = adjacentResources.get(inputIndex);
-            collector.setResourceType(selectedResource);
             System.out.println("Ressource configurée : " + selectedResource.getName());
             toggleVisibility(); // Fermer l'écran après configuration
         }

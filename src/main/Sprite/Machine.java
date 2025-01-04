@@ -1,5 +1,6 @@
 package Sprite;
 
+import java.awt.Graphics;
 import java.util.ArrayList;
 
 import Map.GameMap;
@@ -10,6 +11,7 @@ public abstract class Machine extends Sprite {
     private ArrayList<Resource> inv; // Différent de Inventory
     private boolean isInvVisible;
     private int price ;
+    private boolean isBeingPlaced;
 
     public Machine(String type, int capacity, String imagePath, int x, int y, int width, int height, int price) {
         super(imagePath, x, y, width, height);
@@ -18,6 +20,7 @@ public abstract class Machine extends Sprite {
         this.inv = new ArrayList<>();
         this.isInvVisible = false;
         this.price = price ;
+        this.isBeingPlaced = false ;
     }
 
     // Getters et Setters
@@ -49,6 +52,14 @@ public abstract class Machine extends Sprite {
         isInvVisible = !isInvVisible;
     }
 
+    public void setBeingPlaced(boolean isBeingPlaced) {
+        this.isBeingPlaced = isBeingPlaced;
+    }
+
+    public boolean isBeingPlaced() {
+        return isBeingPlaced;
+    }
+
     public void addResource(Resource resource) {
         if (!isFull()) {
             inv.add(resource);
@@ -59,12 +70,17 @@ public abstract class Machine extends Sprite {
         return inv.remove(resource);
     }
 
+    // Vérifie si la machine peut être placée sur une cellule donnée
+    public boolean canBePlaced(int cellX, int cellY, GameMap map) {
+        return map.isCellEmpty(cellX, cellY);
+    }
+
     // Méthodes abstraites
     public abstract void operate();
 
-    public boolean isClicked(int mouseX, int mouseY) {
-        return mouseX >= getX() && mouseX <= getX() + getWidth() && mouseY >= getY() && mouseY <= getY() + getHeight();
-    }
-
     public abstract void update(GameMap map);
+
+    public void render(Graphics gc) {
+        super.render(gc);
+    }
 }

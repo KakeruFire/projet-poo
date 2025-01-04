@@ -35,15 +35,6 @@ public class Collector extends Machine {
         this.lastCollectionTime = 0;
     }
 
-    public Resource getResourceType() {
-        return resourceType;
-    }
-
-    
-    public void setResourceType(Resource resourceType) {
-        this.resourceType = resourceType;
-    }
-
     @Override
     public void operate() {
         if (!isFull()) {
@@ -55,8 +46,11 @@ public class Collector extends Machine {
 
     @Override
     public void update(GameMap map) {
+        if (isBeingPlaced()) {
+            return; // La machine est en cours de placement
+        }
         if (!isFull()) {
-            checkAndHarvest(map);
+            collectResource(map);
             lastCollectionTime++;
             if (lastCollectionTime >= collectionTime) {
                 addResource(resourceType);
@@ -69,10 +63,10 @@ public class Collector extends Machine {
 
     @Override
     public void render(Graphics gc) {
-        MachineUi.renderMachine(gc, this);
+        super.render(gc);
     }
 
-    private void checkAndHarvest(GameMap map) {
+    private void collectResource(GameMap map) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
                 if (dx == 0 && dy == 0) continue;
@@ -84,25 +78,4 @@ public class Collector extends Machine {
             }
         }
     }
-
-public void configure(GameMap map, MachineSettingsUi settingsUi) {
-    ArrayList<Resource> adjacentResources = getAdjacentResources(map);
-    settingsUi.toggleVisibility();
-    settingsUi.render(null, adjacentResources); // Remplacer `null` par le `Graphics` actuel
-}
-
-private ArrayList<Resource> getAdjacentResources(GameMap map) {
-    ArrayList<Resource> resources = new ArrayList<>();
-    for (int dx = -1; dx <= 1; dx++) {
-        for (int dy = -1; dy <= 1; dy++) {
-            if (dx == 0 && dy == 0) continue;
-            Resource resource = map.getResourceAt(getX() + dx, getY() + dy);
-            if (resource != null) {
-                resources.add(resource);
-            }
-        }
-    }
-    return resources;
-}
-
 }
