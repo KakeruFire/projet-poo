@@ -2,12 +2,8 @@ package ui;
 
 import java.util.ArrayList;
 
-import Save.AvatarState;
 import Save.GameState;
-import Save.MarketState;
-import Save.ResourceState;
 import Save.SaveGame;
-import Sprite.Resource;
 
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -15,6 +11,10 @@ import java.awt.*;
 
 import core.GameWindow;
 
+/**
+ * La classe Pause représente le menu pause du jeu.
+ * Elle permet de suspendre le jeu, de sauvegarder la partie, ou de quitter.
+ */
 public class Pause {
     private boolean isPaused;
     private Button pauseBtn;
@@ -22,7 +22,11 @@ public class Pause {
     private Button btnResume;
     private Button btnSave;
     private Button btnQuit;
-    
+
+    /**
+     * Constructeur par défaut de la classe Pause.
+     * Initialise les boutons et leur position sur l'écran.
+     */
     public Pause(){
         this.isPaused = false;
         this.buttons = new ArrayList<>();
@@ -53,6 +57,11 @@ public class Pause {
         buttons.add(btnQuit);
     }
 
+    /**
+     * Affiche le menu pause avec un fond semi-transparent et les boutons.
+     *
+     * @param gc le contexte graphique Graphics.
+     */
     public void render(Graphics gc) {
         if (isPaused) {
             // Fond semi-transparent
@@ -66,6 +75,11 @@ public class Pause {
         }
     }
 
+    /**
+     * Gère les clics sur les boutons du menu pause.
+     *
+     * @param e l'événement de la souris MouseEvent.
+     */
     public void handlePauseClick(MouseEvent e) {
         if (isPaused) {
             int mouseX = e.getX();
@@ -77,14 +91,29 @@ public class Pause {
         }
     }
 
+    /**
+     * Retourne le bouton qui active ou désactive le menu pause.
+     *
+     * @return un bouton représentant le bouton pause.
+     */
     public Button getPauseBtn() {
         return pauseBtn;
     }
 
+    /**
+     * Vérifie si le jeu est en pause.
+     *
+     * @return true si le jeu est en pause, false sinon.
+     */
     public boolean getIsPaused(){
         return isPaused;
     }
 
+    /**
+     * Modifie l'état de pause du jeu.
+     *
+     * @param newIsPaused true pour mettre en pause, false pour reprendre.
+     */
     public void setPaused(boolean newIsPaused){
         isPaused = newIsPaused;
     }

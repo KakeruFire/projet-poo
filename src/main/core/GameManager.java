@@ -24,7 +24,7 @@ public class GameManager {
                     startGame();
                 }
                 case "Continue" -> {
-                    System.out.println("Continuer une partie sauvegardée (non implémenté)");
+                    System.out.println("Continuer une partie sauvegardée");
                     startLoadedGame();
                 }
                 case "Settings" -> System.out.println("Afficher les paramètres (non implémenté)");

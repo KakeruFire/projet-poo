@@ -12,11 +12,22 @@ import Map.CellPanel;
 import Sprite.Resource;
 import ui.Inventory;
 
+/**
+ * La classe SaveGame gère la sauvegarde et le chargement de l'état du jeu
+ * dans un fichier JSON. Elle permet de sauvegarder l'avatar, les ressources,
+ * et le marché, ainsi que de les restaurer.
+ * 
+ * @version 1.0
+ */
 public class SaveGame {
 
     private static final String SAVE_FILE = "savegame.json";
 
-    // Sauvegarder l'état du jeu dans un fichier JSON
+    /**
+     * Sauvegarde l'état du jeu dans un fichier JSON.
+     * 
+     * @param gameState l'état du jeu à sauvegarder.
+     */
     public static void saveGame(GameState gameState) {
         try (FileWriter writer = new FileWriter(SAVE_FILE)) {
             writer.write("{\n");
@@ -30,7 +41,11 @@ public class SaveGame {
         }
     }
 
-    // Charger l'état du jeu depuis un fichier JSON
+    /**
+     * Charge l'état du jeu depuis un fichier JSON.
+     * 
+     * @return un objet GameState représentant l'état du jeu chargé.
+     */
     public static GameState loadGame() {
         GameState gameState = new GameState();
         try (BufferedReader reader = new BufferedReader(new FileReader(SAVE_FILE))) {
@@ -53,22 +68,32 @@ public class SaveGame {
         return gameState;
     }
 
-    // Convertir l'état de l'avatar en JSON
+    /**
+     * Convertit l'état de l'avatar en une représentation JSON.
+     * 
+     * @param avatar l'état de l'avatar.
+     * @return une chaîne JSON représentant l'état de l'avatar.
+     */
     private static String avatarStateToJson(AvatarState avatar) {
-    ArrayList<ResourceState> resourceStates = avatar.getInventory().getResources()
-        .stream()
-        .map(SaveGame::convertToResourceState) // Conversion Resource -> ResourceState
-        .collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<ResourceState> resourceStates = avatar.getInventory().getResources()
+                .stream()
+                .map(SaveGame::convertToResourceState) // Conversion Resource -> ResourceState
+                .collect(Collectors.toCollection(ArrayList::new));
 
-    return "{"
-        + "\"cellX\": " + avatar.getCellX() + ","
-        + "\"cellY\": " + avatar.getCellY() + ","
-        + "\"money\": " + avatar.getMoney() + ","
-        + "\"inventory\": " + resourcesToJson(resourceStates)
-        + "}";
-}
+        return "{"
+                + "\"cellX\": " + avatar.getCellX() + ","
+                + "\"cellY\": " + avatar.getCellY() + ","
+                + "\"money\": " + avatar.getMoney() + ","
+                + "\"inventory\": " + resourcesToJson(resourceStates)
+                + "}";
+    }
 
-    // Convertir une liste de ressources en JSON
+    /**
+     * Convertit une liste d'états de ressources en une représentation JSON.
+     * 
+     * @param resources la liste des états de ressources.
+     * @return une chaîne JSON représentant les ressources.
+     */
     private static String resourcesToJson(ArrayList<ResourceState> resources) {
         StringBuilder json = new StringBuilder("[");
         for (int i = 0; i < resources.size(); i++) {
@@ -90,7 +115,12 @@ public class SaveGame {
         return json.toString();
     }
 
-    // Convertir l'état du marché en JSON
+    /**
+     * Convertit l'état du marché en une représentation JSON.
+     * 
+     * @param market l'état du marché.
+     * @return une chaîne JSON représentant le marché.
+     */
     private static String marketStateToJson(MarketState market) {
         return "{"
                 + "\"x\": " + market.getX() + ","
@@ -100,7 +130,12 @@ public class SaveGame {
                 + "}";
     }
 
-    // Parsing des données depuis le JSON
+    /**
+     * Analyse une chaîne JSON pour extraire l'état de l'avatar.
+     * 
+     * @param json la chaîne JSON.
+     * @return un objet AvatarState représentant l'état de l'avatar.
+     */
     private static AvatarState parseAvatarState(String json) {
         // Implémentez le parsing manuel ou utilisez des expressions régulières pour
         // extraire les données
@@ -111,16 +146,35 @@ public class SaveGame {
         return new AvatarState(money, new Inventory(), cellX, cellY); // Remplir l'inventaire correctement
     }
 
+    /**
+     * Analyse une chaîne JSON pour extraire la liste des ressources.
+     * 
+     * @param json la chaîne JSON.
+     * @return une liste d'états de ressources.
+     */
     private static ArrayList<ResourceState> parseResourceStates(String json) {
         // Implémentez le parsing manuel des ressources
         return new ArrayList<>(); // À compléter
     }
 
+    /**
+     * Analyse une chaîne JSON pour extraire l'état du marché.
+     * 
+     * @param json la chaîne JSON.
+     * @return un objet MarketState représentant l'état du marché.
+     */
     private static MarketState parseMarketState(String json) {
         // Implémentez le parsing manuel du marché
         return new MarketState(0, 0, new ArrayList<>(), new HashMap<>()); // À compléter
     }
 
+    /**
+     * Extrait une valeur entière d'une chaîne JSON à partir d'une clé.
+     * 
+     * @param json la chaîne JSON.
+     * @param key  la clé dont on veut extraire la valeur.
+     * @return la valeur entière associée à la clé.
+     */
     private static int extractIntValue(String json, String key) {
         int index = json.indexOf(key);
         if (index != -1) {
@@ -133,6 +187,13 @@ public class SaveGame {
         return 0;
     }
 
+    /**
+     * Extrait une valeur entière d'une chaîne JSON à partir d'une clé.
+     * 
+     * @param json la chaîne JSON.
+     * @param key  la clé dont on veut extraire la valeur.
+     * @return la valeur entière associée à la clé.
+     */
     private static ResourceState convertToResourceState(Resource resource) {
         return new ResourceState(
                 resource.getName(),
@@ -144,5 +205,4 @@ public class SaveGame {
                 resource.getX() / CellPanel.CELL_SIZE,
                 resource.getY() / CellPanel.CELL_SIZE);
     }
-
 }

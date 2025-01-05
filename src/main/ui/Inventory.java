@@ -8,14 +8,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import Sprite.Machine;
 import Sprite.Resource;
 
 /**
- * La classe Inventory gère l'affichage des ressources possédées par le joueur
- * ainsi que le bouton pour ouvrir/fermer l'inventaire.
+ * La classe Inventory gère l'affichage des ressources et des machines
+ * possédées par le joueur dans un jeu. Elle fournit également une interface
+ * utilisateur pour interagir avec ces éléments.
+ * 
+ * @version 1.2
  */
 public class Inventory extends JPanel {
     private JFrame inventoryFrame; // Fenêtre pour afficher l'inventaire
@@ -70,22 +72,47 @@ public class Inventory extends JPanel {
         renderContent();
     }
 
+    /**
+     * Retourne la liste des ressources dans l'inventaire.
+     *
+     * @return une ArrayList<Resource> représentant les ressources.
+     */
     public ArrayList<Resource> getResources() {
         return resources;
     }
 
+    /**
+     * Retourne le bouton de l'inventaire.
+     *
+     * @return un invBtn représentant le bouton pour l'inventaire.
+     */
     public Button getInvBtn() {
         return invBtn;
     }
 
+    /**
+     * Retourne la liste des machines dans l'inventaire.
+     *
+     * @return une List<Machine> représentant les machines.
+     */
     public List<Machine> getMachines() {
         return machineList;
     }
 
+    /**
+     * Définit la liste des ressources de l'inventaire.
+     *
+     * @param resources une ArrayList<Resource> contenant les nouvelles ressources.
+     */
     public void setResources(ArrayList<Resource> resources) {
         this.resources = resources;
     }
 
+    /**
+     * Vérifie si l'inventaire a atteint sa capacité maximale.
+     *
+     * @return true si l'inventaire est plein, false sinon.
+     */
     public boolean isFull() {
         return resources.size() >= capacity;
     }
@@ -132,7 +159,8 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Met à jour le contenu affiché dans le panneau.
+     * Met à jour l'interface utilisateur de l'inventaire pour refléter
+     * les changements dans les ressources ou les machines.
      */
     public void renderContent() {
         if (!needsUpdate) {
@@ -272,6 +300,9 @@ public class Inventory extends JPanel {
 
     /**
      * Met à jour un panneau existant pour une machine.
+     * 
+     * @param panel 
+     * @param machine
      */
     private void updateMachinePanel(JPanel panel, Machine machine) {
         JLabel quantityLabel = (JLabel) panel.getComponent(0);
@@ -291,7 +322,7 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Ouvre ou ferme l'inventaire.
+     * Ouvre ou ferme l'inventaire en fontion de son état actuel.
      */
     public void toggleVisibility() {
         if (inventoryFrame.isVisible()) {
@@ -302,6 +333,12 @@ public class Inventory extends JPanel {
         }
     }
 
+    /**
+     * Vérifie si l'inventaire contient une machine d'un type spécifique.
+     *
+     * @param machineType le type de la machine à vérifier.
+     * @return true si la machine est présente, false sinon.
+     */
     public boolean hasMachine(String machineType) {
         for (Machine machine : machineList) {
             if (machine.getType() == machineType) {
@@ -311,6 +348,12 @@ public class Inventory extends JPanel {
         return false;
     }
 
+    /**
+     * Supprime une machine spécifique de l'inventaire.
+     *
+     * @param machine la Machine à supprimer.
+     * @return true si la machine a été supprimée avec succès, false sinon.
+     */
     public boolean removeMachineFromInventory(Machine machine) {
         if (machineList.contains(machine)) {
             machineList.remove(machine);
@@ -327,6 +370,12 @@ public class Inventory extends JPanel {
         return false;
     }
 
+    /**
+     * Supprime une ressource de l'inventaire.
+     *
+     * @param resourceName le nom de la ressource.
+     * @param quantity      la quantité à retirer.
+     */
     public void removeResource(String resourceName, int quantity) {
         for (Resource resource : resources) {
             if (resource.getName().equals(resourceName) && resource.getNumber() >= quantity) {
