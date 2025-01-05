@@ -75,16 +75,16 @@ public class Inventory extends JPanel {
     /**
      * Retourne la liste des ressources dans l'inventaire.
      *
-     * @return une ArrayList<Resource> représentant les ressources.
+     * @return une liste des ressources disponibles.
      */
     public ArrayList<Resource> getResources() {
         return resources;
     }
 
     /**
-     * Retourne le bouton de l'inventaire.
+     * Retourne le bouton d'ouverture ou de fermeture de l'inventaire.
      *
-     * @return un invBtn représentant le bouton pour l'inventaire.
+     * @return l'objet Button associé.
      */
     public Button getInvBtn() {
         return invBtn;
@@ -93,16 +93,16 @@ public class Inventory extends JPanel {
     /**
      * Retourne la liste des machines dans l'inventaire.
      *
-     * @return une List<Machine> représentant les machines.
+     * @return une liste des machines disponibles.
      */
     public List<Machine> getMachines() {
         return machineList;
     }
 
     /**
-     * Définit la liste des ressources de l'inventaire.
+     * Met à jour la liste des ressources présentes dans l'inventaire.
      *
-     * @param resources une ArrayList<Resource> contenant les nouvelles ressources.
+     * @param resources une nouvelle liste de ressources.
      */
     public void setResources(ArrayList<Resource> resources) {
         this.resources = resources;
@@ -117,6 +117,12 @@ public class Inventory extends JPanel {
         return resources.size() >= capacity;
     }
 
+    /**
+     * Retourne une machine spécifique en fonction de son type.
+     *
+     * @param machineType le type de la machine à rechercher.
+     * @return une machine correspondante ou null si elle n'existe pas.
+     */
     public Machine getMachineByType(String machineType) {
         for (Machine machine : machineList) {
             if (machine.getType().equals(machineType)) {
@@ -127,9 +133,10 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Ajoute une ressource à l'inventaire.
-     * 
-     * @param resource La ressource à ajouter.
+     * Ajoute une ressource à l'inventaire. Si la ressource existe déjà,
+     * la quantité est augmentée. Sinon, la ressource est ajoutée.
+     *
+     * @param resource la ressource à ajouter.
      */
     public void addResource(Resource resource) {
         resource.initializeResizedImage(80, 80); // Redimensionne une fois à 80x80
@@ -145,9 +152,10 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Ajoute une machine à l'inventaire.
-     * 
-     * @param machine La machine à ajouter.
+     * Ajoute une machine à l'inventaire. Si le type de machine existe déjà,
+     * la quantité est augmentée.
+     *
+     * @param machine la machine à ajouter.
      */
     public void addMachine(Machine machine) {
         if (machine != null) {
@@ -159,8 +167,8 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Met à jour l'interface utilisateur de l'inventaire pour refléter
-     * les changements dans les ressources ou les machines.
+     * Met à jour l'interface utilisateur de l'inventaire. Les panneaux sont
+     * recréés ou mis à jour en fonction des ressources et des machines actuelles.
      */
     public void renderContent() {
         if (!needsUpdate) {
@@ -221,7 +229,10 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Crée un panneau Swing pour une ressource.
+     * Crée un panneau graphique pour une ressource spécifique.
+     *
+     * @param resource la ressource pour laquelle créer le panneau.
+     * @return un objet JPanel représentant graphiquement la ressource.
      */
     private JPanel createResourcePanel(Resource resource) {
         JPanel panel = new JPanel(new BorderLayout());
@@ -243,7 +254,10 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Met à jour un panneau existant pour une ressource.
+     * Met à jour un panneau existant pour refléter une ressource donnée.
+     *
+     * @param panel le panneau à mettre à jour.
+     * @param resource la ressource associée.
      */
     private void updateResourcePanel(JPanel panel, Resource resource) {
         JLabel quantityLabel = (JLabel) panel.getComponent(0);
@@ -256,7 +270,10 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Crée un panneau Swing pour une machine.
+     * Crée un panneau graphique pour une machine spécifique.
+     *
+     * @param machine la machine pour laquelle créer le panneau.
+     * @return un objet JPanel représentant graphiquement la machine.
      */
     private JPanel createMachinePanel(Machine machine) {
         JPanel panel = new JPanel(new BorderLayout());
@@ -334,7 +351,7 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Vérifie si l'inventaire contient une machine d'un type spécifique.
+     * Vérifie si une machine d'un type donné est présente dans l'inventaire.
      *
      * @param machineType le type de la machine à vérifier.
      * @return true si la machine est présente, false sinon.
@@ -349,10 +366,11 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Supprime une machine spécifique de l'inventaire.
+     * Supprime une machine de l'inventaire. Si la quantité atteint zéro,
+     * le type de machine est retiré.
      *
-     * @param machine la Machine à supprimer.
-     * @return true si la machine a été supprimée avec succès, false sinon.
+     * @param machine la machine à retirer.
+     * @return true si la suppression a réussi, false sinon.
      */
     public boolean removeMachineFromInventory(Machine machine) {
         if (machineList.contains(machine)) {
@@ -371,10 +389,10 @@ public class Inventory extends JPanel {
     }
 
     /**
-     * Supprime une ressource de l'inventaire.
+     * Retire une quantité spécifique d'une ressource de l'inventaire.
      *
-     * @param resourceName le nom de la ressource.
-     * @param quantity      la quantité à retirer.
+     * @param resourceName le nom de la ressource à retirer.
+     * @param quantity la quantité à retirer.
      */
     public void removeResource(String resourceName, int quantity) {
         for (Resource resource : resources) {
