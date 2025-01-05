@@ -33,8 +33,6 @@ public class GameWindow {
     private KeyHandler keyHandler;
     private static Inventory inv;
     
-    private MachineSettingsUi settingsUi;
-    
     private static final int widthScreen = 1920 ;
     private static final int heightScreen = 830 ;
     
@@ -55,7 +53,7 @@ public class GameWindow {
             this.map = new GameMap(15, 31, this, avatar); 
             this.keyHandler = new KeyHandler();
             this.inv = avatar.getInventory() ;
-            Resource woodResource = new Wood(5, 5); // Exemple d'initialisation de ressource
+            this.inv.setGameMap(map);
             initialize();
         }
     

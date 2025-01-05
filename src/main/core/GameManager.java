@@ -1,11 +1,7 @@
 package core;
 
 import Sprite.Avatar;
-import Sprite.Market;
 import ui.Menu;
-import Sprite.Collector;
-import Sprite.ResourceType.Wood;
-import Sprite.Resource;
 
 import javax.swing.*;
 

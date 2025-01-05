@@ -78,4 +78,16 @@ public class Collector extends Machine {
             }
         }
     }
+
+    public void setSelectedResource(Resource resource) {
+        this.resourceType = resource;
+    }
+
+    public boolean isConfigured() {
+        return resourceType != null;
+    }
+
+    public Resource getSelectedResource() {
+        return resourceType;
+    }
 }

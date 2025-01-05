@@ -1,64 +1,63 @@
 package ui;
 
-import java.awt.Graphics;
-import java.awt.Color;
-import java.awt.Font;
-import java.util.ArrayList;
-import Sprite.Collector;
+
+    import javax.swing.*;
+
 import Sprite.Resource;
 
-public class MachineSettingsUi {
+import java.awt.*;
+import java.util.ArrayList;
+import Sprite.Collector;
 
+public class MachineSettingsUi extends JPanel {
     private Collector collector;
-    private boolean isVisible;
+    private JComboBox<String> resourceComboBox;
+    private JButton confirmButton;
 
-    public MachineSettingsUi(Collector collector) {
+    public MachineSettingsUi(Collector collector, ArrayList<Resource> adjacentResources) {
         this.collector = collector;
-        this.isVisible = false;
-    }
 
-    public void toggleVisibility() {
-        this.isVisible = !this.isVisible;
-    }
-
-    public void render(Graphics gc, ArrayList<Resource> adjacentResources) {
-        if (!isVisible) return;
-
-        int settingsX = 100; // Position arbitraire
-        int settingsY = 100;
-        int settingsWidth = 300;
-        int settingsHeight = 200;
-
-        // Dessiner l'arrière-plan
-        gc.setColor(new Color(50, 50, 50, 200));
-        gc.fillRect(settingsX, settingsY, settingsWidth, settingsHeight);
-
-        // Bordures
-        gc.setColor(Color.WHITE);
-        gc.drawRect(settingsX, settingsY, settingsWidth, settingsHeight);
+        // Configuration du panneau
+        setLayout(new BorderLayout());
+        setBackground(new Color(50, 50, 50));
+        setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
 
         // Titre
-        gc.setFont(new Font("Arial", Font.BOLD, 16));
-        gc.drawString("Réglages de la Récolteuse", settingsX + 10, settingsY + 20);
+        JLabel title = new JLabel("Réglages de la Récolteuse");
+        title.setForeground(Color.WHITE);
+        title.setFont(new Font("Arial", Font.BOLD, 16));
+        title.setHorizontalAlignment(SwingConstants.CENTER);
+        add(title, BorderLayout.NORTH);
 
-        // Liste des ressources adjacentes
-        gc.setFont(new Font("Arial", Font.PLAIN, 14));
-        int yOffset = 50;
-        for (int i = 0; i < adjacentResources.size(); i++) {
-            Resource resource = adjacentResources.get(i);
-            gc.drawString((i + 1) + ". " + resource.getName(), settingsX + 10, settingsY + yOffset);
-            yOffset += 20;
+        // Liste des ressources
+        JPanel resourcePanel = new JPanel();
+        resourcePanel.setBackground(new Color(50, 50, 50));
+        resourcePanel.setLayout(new BoxLayout(resourcePanel, BoxLayout.Y_AXIS));
+
+        resourcePanel.add(new JLabel("Sélectionnez une ressource :"));
+        resourceComboBox = new JComboBox<>();
+        for (Resource resource : adjacentResources) {
+            resourceComboBox.addItem(resource.getName());
         }
+        resourcePanel.add(resourceComboBox);
+        add(resourcePanel, BorderLayout.CENTER);
 
-        // Instructions
-        gc.drawString("Appuyez sur le numéro correspondant pour choisir.", settingsX + 10, settingsY + yOffset);
+        // Bouton de confirmation
+        confirmButton = new JButton("Confirmer");
+        confirmButton.addActionListener(e -> {
+            String selectedResourceName = (String) resourceComboBox.getSelectedItem();
+            for (Resource resource : adjacentResources) {
+                if (resource.getName().equals(selectedResourceName)) {
+                    collector.setSelectedResource(resource);
+                    System.out.println("Ressource sélectionnée : " + selectedResourceName);
+                    // Fermer ou cacher le panneau après la confirmation
+                    SwingUtilities.getWindowAncestor(this).dispose();
+                    break;
+                }
+            }
+        });
+        add(confirmButton, BorderLayout.SOUTH);
     }
 
-    public void handleInput(int inputIndex, ArrayList<Resource> adjacentResources) {
-        if (inputIndex >= 0 && inputIndex < adjacentResources.size()) {
-            Resource selectedResource = adjacentResources.get(inputIndex);
-            System.out.println("Ressource configurée : " + selectedResource.getName());
-            toggleVisibility(); // Fermer l'écran après configuration
-        }
-    }
+    
 }
