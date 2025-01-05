@@ -29,8 +29,6 @@ public abstract class Animal extends Resource {
         }
     }
 
-    // Méthode abstraite pour les actions spécifiques d'un animal
-    public abstract void makeSound();
 
     // Getter
     public String getProducedResource() {

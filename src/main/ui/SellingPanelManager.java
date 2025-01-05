@@ -137,6 +137,7 @@ public class SellingPanelManager {
             if (quantity > 0) {
                 inventory.removeResource(resource.getName(), quantity);
                 totalSum += resource.getPrice() * quantity;
+                marketUi.refreshPanel();
             }
         }
 

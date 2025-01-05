@@ -11,9 +11,9 @@ public class ResourceFactory {
     public static List<Resource> getAllResources() {
         List<Resource> resources = new ArrayList<>();
         // Ajout des Animaux au marche
-            resources.add(new Cow());
-            resources.add(new Chicken());
-            resources.add(new Bee()) ;
+            resources.add(new Milk());
+            resources.add(new Eggs());
+            resources.add(new Honey()) ;
 
         // Ajout des elements de la Terre au marche
             resources.add(new Ble());
@@ -24,6 +24,7 @@ public class ResourceFactory {
             resources.add(new PierreLegendaire());
             resources.add(new Rubis());
             resources.add(new Saphir()) ;
+            resources.add(new Iron()) ;
 
         // Ajout des poissons du ruisseau au marche 
             resources.add(new PoissonCommun());
@@ -39,13 +40,19 @@ public class ResourceFactory {
         switch (name) {
             // Ressources de type Animaux
             case "Cake":
-                return new Bee();
-            case "Chicken":
-                return new Chicken();
-            case "Bee":
-                return new Bee();
+                return new Cake();
+            case "Eggs":
+                return new Eggs();
+            case "Honey":
+                return new Honey();
             case "Bread" :
                 return new Bread() ;
+            case "Sandwich" :
+                return new Sandwich() ;
+            case "Pancakes" :
+                return new Pancakes() ;
+            case "PancakesPremium" :
+                return new PancakesPremium() ;
     
             // Ressources de la Terre
             case "Ble":
@@ -62,6 +69,8 @@ public class ResourceFactory {
                 return new Rubis();
             case "Saphir":
                 return new Saphir();
+            case "Sword":
+                return new Sword() ;
     
             // Ressources de type Poisson
             case "PoissonCommun":

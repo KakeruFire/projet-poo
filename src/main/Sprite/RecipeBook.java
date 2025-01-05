@@ -1,6 +1,7 @@
 
 package Sprite ;
 
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,8 +12,12 @@ public class RecipeBook {
 
     static {
         // Ajouter vos recettes ici
-        recipes.add(new Recipe("Cake", "Blé", "Poule"));
+        recipes.add(new Recipe("Cake", "Blé", "Eggs"));
         recipes.add(new Recipe("Bread", "Avoine", "Water")) ;
+        recipes.add(new Recipe("Sword", "Iron", "Saphir")) ;
+        recipes.add(new Recipe("Sandwich", "Honey", "Bread"));
+        recipes.add(new Recipe("Pancakes", "Eggs", "Milk")) ;
+        recipes.add(new Recipe("PancakesPremium", "Pancakes", "Honey")) ;
     }
 
     /**

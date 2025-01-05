@@ -16,10 +16,13 @@ public class CraftingPanelManager {
     private JButton craftButton;
     private JPanel craftingPanel;
 
-    public CraftingPanelManager(Inventory inventory) {
+    private MarketUi marketui ;
+
+    public CraftingPanelManager(Inventory inventory, MarketUi marketui) {
         this.inventory = inventory;
         this.selectedResource1 = null;
         this.selectedResource2 = null;
+        this.marketui = marketui ;
     }
 
     /**
@@ -96,9 +99,10 @@ public class CraftingPanelManager {
             if (selectedResource1 != null && selectedResource2 != null) {
                 Resource result = RecipeBook.craft(selectedResource1, selectedResource2);
                 if (result != null) {
-                    inventory.removeResource(selectedResource1.getName(), 10);
-                    inventory.removeResource(selectedResource2.getName(), 10);
+                    inventory.removeResource(selectedResource1.getName(), 1);
+                    inventory.removeResource(selectedResource2.getName(), 1);
                     inventory.addResource(result);
+                    marketui.refreshPanel();
                     JOptionPane.showMessageDialog(craftingPanel, "Crafted: " + result.getName(), "Craft Successful", JOptionPane.INFORMATION_MESSAGE);
                 } else {
                     JOptionPane.showMessageDialog(craftingPanel, "Invalid Recipe!", "Craft Failed", JOptionPane.ERROR_MESSAGE);

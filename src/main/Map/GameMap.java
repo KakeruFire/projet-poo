@@ -10,7 +10,7 @@ import Sprite.ResourceType.Wood;
 import core.Direction;
 import core.GameWindow;
 import ui.Inventory;
-import Sprite.ResourceType.Chicken;
+import Sprite.ResourceType.Eggs;
 import Sprite.ResourceType.Fruit;
 
 public class GameMap { 
@@ -87,7 +87,7 @@ public class GameMap {
             resources.add(test);
             resources.add(ressource); // Ajouter la ressource à la liste
         }
-        Resource pouletemp = new Chicken () ;
+        Resource pouletemp = new Eggs();
         pouletemp.setCellX(6) ;
         pouletemp.setCellY(7) ;
         resources.add(pouletemp) ;
@@ -166,7 +166,7 @@ public class GameMap {
             machines.add(machine);
 
             // Retire la machine de l'inventaire
-            inventory.removeMachine(machine);
+            //inventory.removeMachine(machine);
 
             System.out.println("Machine placée avec succès à (" + avatarX + ", " + avatarY + ").");
             return true;

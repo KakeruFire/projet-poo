@@ -30,4 +30,8 @@ public class MachineInventoryUi extends JPanel {
     private void closeInventory() {
         SwingUtilities.getWindowAncestor(this).dispose();
     }
+
+    public Machine getMachine(){
+        return machine ;
+    }
 }

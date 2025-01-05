@@ -42,7 +42,7 @@ public class MarketUi extends JFrame {
         mainPanel = new JPanel();
         cardLayout = new CardLayout();
         mainPanel.setLayout(cardLayout);
-        this.craftingPanel = new CraftingPanelManager(inventory);
+        this.craftingPanel = new CraftingPanelManager(inventory,this);
         this.sellingPanel = new SellingPanelManager(inventory, avatar,this) ;
         this.buyingPanel = new BuyingPanelManager(avatar,inventory,this) ;
     
