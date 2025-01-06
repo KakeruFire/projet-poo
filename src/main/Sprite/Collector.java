@@ -4,6 +4,7 @@ import java.awt.Graphics;
 import java.util.ArrayList;
 
 import Map.GameMap;
+import ui.Inventory;
 import ui.MachineSettingsUi;
 import ui.MachineUi;
 
@@ -28,8 +29,8 @@ public class Collector extends Machine {
      * @param x            Position X de la machine.
      * @param y            Position Y de la machine.
      */
-    public Collector(Resource resourceType, int capacity, int x, int y) {
-        super("Collector", capacity, imagePath, x, y, width, height, price);
+    public Collector(Resource resourceType, int capacity, int x, int y, Inventory inventory) {
+        super("Collector", capacity, imagePath, x, y, width, height, price,inventory);
         this.resourceType = resourceType;
         this.collectionTime = 1000;
         this.lastCollectionTime = 0;

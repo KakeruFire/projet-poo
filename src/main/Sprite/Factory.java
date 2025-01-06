@@ -21,8 +21,8 @@ public class Factory extends Machine{
     private static int height = 40 ;
     private static int price = 100 ;
 
-    public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, int x, int y){
-        super("Factory", capacity, imagePath, x, y, width, height, price);
+    public Factory(int capacity, int productionTime, Resource finalProduct, ArrayList<Resource> requiredResources, int x, int y,Inventory inventory){
+        super("Factory", capacity, imagePath, x, y, width, height, price,inventory);
         this.productionTime = productionTime;
         this.timeLeft = 0;
         this.finalProduct = finalProduct;

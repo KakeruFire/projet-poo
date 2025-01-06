@@ -28,12 +28,13 @@ public class KeyHandler extends KeyAdapter {
     
     public boolean isDirectionPressed(Direction direction) {
         switch (direction) {
-            case UP -> { return upPressed; }
-            case DOWN -> { return downPressed; }
-            case LEFT -> { return leftPressed; }
-            case RIGHT -> { return rightPressed; }
+                    case UP -> { return upPressed; }
+                    case DOWN -> { return downPressed; }
+                    case LEFT -> { return leftPressed; }
+                    case RIGHT -> { return rightPressed; }
+                    
+                    default -> {return false;}
         }
-        return false;
     }
     
 }

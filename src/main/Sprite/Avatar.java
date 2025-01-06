@@ -48,8 +48,8 @@ public class Avatar extends Sprite {
         loadAnimations();
         currentDirection = Direction.STAY;
         currentImage = animations.get(Direction.STAY)[0];
-        this.interactionHandler = new InteractionHandler(this);
         this.inventory = new Inventory();
+        this.interactionHandler = new InteractionHandler(this);
     }
 
     private void loadAnimations() {
@@ -324,9 +324,5 @@ public class Avatar extends Sprite {
     public boolean interactWithResource(Resource resource, ArrayList<Resource> resources) {
         return interactionHandler.interactWithResource(resource, resources);
     }
-    
-    /*public boolean placeMachineFromInventory(GameMap map, Machine machine, int targetCellX, int targetCellY) {
-        return interactionHandler.placeMachineFromInventory(map, machine, targetCellX, targetCellY);
-    }*/
 
 }

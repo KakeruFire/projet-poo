@@ -8,18 +8,17 @@ import java.util.List;
 import javax.swing.JFrame;
 
 import Sprite.* ;
-import Sprite.ResourceType.Wood;
 import core.Direction;
 import core.GameWindow;
-import ui.Inventory;
 import ui.MachineSettingsUi;
+import Sprite.ResourceType.Avoine;
+import Sprite.ResourceType.Ble;
 import Sprite.ResourceType.Eggs;
-import Sprite.ResourceType.Fruit;
 
 public class GameMap { 
     private List<List<CellPanel>> grid;
-    private ArrayList<Machine> machines;
-    private ArrayList<Resource> resources; // Liste des ressources sur la carte
+    private ArrayList<Machine> machines; //Liste des machines sur la carte
+    private ArrayList<Resource> resources; //Liste des ressources sur la carte
     private Market market;
     private int rows;
     private int cols;
@@ -30,13 +29,13 @@ public class GameMap {
         this.rows = rows;
         this.cols = cols;
         this.grid = new ArrayList<>();
-        this.machines = new ArrayList<>(); // Liste des machines sur la carte
-        this.resources = new ArrayList<>(); // Liste de resources sur la carte
+        this.machines = new ArrayList<>();
+        this.resources = new ArrayList<>(); 
 
         for (int i = 0; i < rows; i++) {
             List<CellPanel> row = new ArrayList<>();
             for (int j = 0; j < cols; j++) {
-                boolean walkable = Math.random() > 0.2; // Exemple: 80% des cases sont accessibles
+                boolean walkable = Math.random() > 0.2; 
                 row.add(new CellPanel(j, i, walkable));
             }
             grid.add(row);
@@ -45,11 +44,6 @@ public class GameMap {
         market = new Market (15, 15,gameWindow.getWidthScreen(), gameWindow.getHeightScreen(), this.avatar) ;
         market.setPositionInCells(15, 7);
         market.updateGridForMarket(grid,15, 15) ;
-
-        System.out.println("Market Cell X: " + market.getCellX());
-        System.out.println("Market Cell Y: " + market.getCellY());
-        System.out.println("Market Pixel X: " + market.getX());
-        System.out.println("Market Pixel Y: " + market.getY());
         // Ajout des ressources sur la carte
         spawnResources();
     }
@@ -76,44 +70,17 @@ public class GameMap {
     
     // Méthode pour générer des ressources sur la carte
     private void spawnResources() {
-        for (int i = 0; i < 5; i++) { // Crée 5 ressources pour l'exemple
+        for (int i = 0; i < 5; i++) { // Crée 5 ressources
             int x, y;
             // Placement aléatoire de ressources sur des cases walkables
             do {
-                x = (int)(Math.random() * cols); // Générer un nombre aléatoire pour X
-                y = (int)(Math.random() * rows); // Générer un nombre aléatoire pour Y
-            } while (!grid.get(y).get(x).isWalkable() || isCellInMarket(x, y)); // Assure que la case est walkable
+                x = (int)(Math.random() * cols); // Génére un nombre aléatoire pour X
+                y = (int)(Math.random() * rows); // Génére un nombre aléatoire pour Y
+            } while (!grid.get(y).get(x).isWalkable() || isCellInMarket(x, y));
     
-            // Créer une ressource aléatoire (Wood ou Fruit)
-            Resource ressource = (i % 2 == 0) ? new Wood(x, y) : new Fruit(x, y);
-            Resource test = new Wood(5, 5);
-            resources.add(test);
+            
+            Resource ressource = (i % 2 == 0) ? new Ble(x,y) : new Avoine(x,y);// Créer une ressource aléatoire (Ble ou Avoine)
             resources.add(ressource); // Ajouter la ressource à la liste
-        }
-        Resource pouletemp = new Eggs();
-        pouletemp.setCellX(6) ;
-        pouletemp.setCellY(7) ;
-        resources.add(pouletemp) ;
-
-        Machine collector = new Collector (pouletemp, 10, 0, 0) ;
-        machines.add(collector) ;
-        boolean placed = false;
-
-        // Vérifie les cases adjacentes pour trouver un emplacement vide
-        for (Direction direction : Direction.values()) {
-            int adjacentX = pouletemp.getCellX() + direction.getDeltaX();
-            int adjacentY = pouletemp.getCellY() + direction.getDeltaY();
-
-            if (isValidCell(adjacentX, adjacentY) && isCellEmpty(adjacentX, adjacentY)) {
-                collector.setPositionInCells(adjacentX, adjacentY);
-                machines.add(collector);
-                placed = true;
-                break;
-            }
-        }
-
-        if (!placed) {
-            System.out.println("Aucune case adjacente libre pour placer la machine.");
         }
     }
 
@@ -263,15 +230,6 @@ public class GameMap {
                     return true;
                 }
             }
-        }
-        return false;
-    }
-    
-
-    public boolean addMachine(int x, int y, Machine machine) {
-        if (isCellEmpty(x, y)) {
-            getCell(x, y).setMachine(machine); // Associe la machine à la cellule
-            return true;
         }
         return false;
     }

@@ -1,8 +1,11 @@
 package ui;
 
 import Sprite.Machine;
+import Sprite.Resource;
+
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
 
 public class MachineInventoryUi extends JPanel {
     private Machine machine;
@@ -17,21 +20,57 @@ public class MachineInventoryUi extends JPanel {
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
         add(titleLabel, BorderLayout.NORTH);
 
-        JList<String> inventoryList = new JList<>(machine.getInv().stream()
-                .map(resource -> resource.getClass().getSimpleName())
-                .toArray(String[]::new));
-        add(new JScrollPane(inventoryList), BorderLayout.CENTER);
+        JPanel inventoryPanel = new JPanel();
+        inventoryPanel.setLayout(new BoxLayout(inventoryPanel, BoxLayout.Y_AXIS));
+
+        List<Resource> resources = machine.getInv();
+        for (Resource resource : resources) {
+            JPanel resourcePanel = new JPanel(new BorderLayout());
+            resourcePanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+            resourcePanel.setBackground(Color.WHITE);
+
+            JLabel resourceLabel = new JLabel(resource.getClass().getSimpleName());
+            resourcePanel.add(resourceLabel, BorderLayout.CENTER);
+
+            JButton transferButton = new JButton("Ajouter à l'inventaire");
+            transferButton.addActionListener(e -> transferResource(resource));
+            resourcePanel.add(transferButton, BorderLayout.EAST);
+
+            inventoryPanel.add(resourcePanel);
+        }
+
+        JScrollPane scrollPane = new JScrollPane(inventoryPanel);
+        add(scrollPane, BorderLayout.CENTER);
 
         JButton closeButton = new JButton("Fermer");
         closeButton.addActionListener(e -> closeInventory());
         add(closeButton, BorderLayout.SOUTH);
     }
 
+    private void transferResource(Resource resource) {
+        // Ajouter la ressource à l'inventaire principal
+        boolean success = machine.transferToMainInventory(resource);
+        if (success) {
+            JOptionPane.showMessageDialog(this, "Ressource ajoutée à l'inventaire principal.");
+            refreshUi();
+        } else {
+            JOptionPane.showMessageDialog(this, "Impossible de transférer la ressource.");
+        }
+    }
+
+    private void refreshUi() {
+        // Actualise l'interface utilisateur pour refléter les modifications dans l'inventaire
+        removeAll();
+        revalidate();
+        repaint();
+        new MachineInventoryUi(machine); // Recharge la nouvelle version
+    }
+
     private void closeInventory() {
         SwingUtilities.getWindowAncestor(this).dispose();
     }
 
-    public Machine getMachine(){
-        return machine ;
+    public Machine getMachine() {
+        return machine;
     }
 }

@@ -16,7 +16,6 @@ public class GameManager {
         Menu menu = new Menu(action -> {
             switch (action) {
                 case "New Game" -> {
-                    System.out.println("Nouvelle partie démarrée");
                     startGame();
                 }
                 case "Continue" -> System.out.println("Continuer une partie sauvegardée (non implémenté)");

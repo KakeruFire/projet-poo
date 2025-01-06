@@ -72,7 +72,7 @@ public class BuyingPanelManager {
         JPanel collectorPanel = new JPanel(new BorderLayout());
         collectorPanel.setPreferredSize(new Dimension(100, 120));
 
-        JLabel collectorImageLabel = new JLabel(new ImageIcon("path/to/collector/image.png"));
+        JLabel collectorImageLabel = new JLabel(new ImageIcon("assets/Images/Buildings/Collector.png"));
         collectorImageLabel.setHorizontalAlignment(SwingConstants.CENTER);
         collectorPanel.add(collectorImageLabel, BorderLayout.CENTER);
 
@@ -81,7 +81,7 @@ public class BuyingPanelManager {
 
         JButton collectorBuyButton = new JButton("Buy");
         collectorBuyButton.addActionListener(e -> handlePurchase("Collector", 50, () -> {
-            Collector collector = new Collector(null, 10, 0, 0);
+            Collector collector = new Collector(null, 10, 0, 0,inventory);
             inventory.addMachine(collector);
         }));
 

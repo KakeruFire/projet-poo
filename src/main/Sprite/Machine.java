@@ -4,16 +4,18 @@ import java.awt.Graphics;
 import java.util.ArrayList;
 
 import Map.GameMap;
+import ui.Inventory;
 
 public abstract class Machine extends Sprite {
     private String type;
     private int capacity;
-    private ArrayList<Resource> inv; // Différent de Inventory
+    private ArrayList<Resource> inv; 
     private boolean isInvVisible;
     private int price ;
     private boolean isBeingPlaced;
+    private final Inventory inventory ;
 
-    public Machine(String type, int capacity, String imagePath, int x, int y, int width, int height, int price) {
+    public Machine(String type, int capacity, String imagePath, int x, int y, int width, int height, int price,Inventory inventory) {
         super(imagePath, x, y, width, height);
         this.type = type;
         this.capacity = capacity;
@@ -21,6 +23,7 @@ public abstract class Machine extends Sprite {
         this.isInvVisible = false;
         this.price = price ;
         this.isBeingPlaced = false ;
+        this.inventory = inventory ;
     }
 
     // Getters et Setters
@@ -82,5 +85,14 @@ public abstract class Machine extends Sprite {
 
     public void render(Graphics gc) {
         super.render(gc);
+    }
+
+    public boolean transferToMainInventory(Resource resource) {
+        if (inv.contains(resource)) {
+            inv.remove(resource);
+            inventory.addResource(resource);
+            return true;
+        }
+        return false;
     }
 }

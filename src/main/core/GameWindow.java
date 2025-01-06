@@ -6,10 +6,8 @@ import Sprite.Collector;
 import Sprite.Factory;
 import Sprite.Machine;
 import Sprite.Resource;
-import Sprite.ResourceType.Wood;
 import ui.Inventory; // Pour afficher l'inventaire
 import ui.MachineInventoryUi;
-import ui.MachineSettingsUi;
 import Map.CellPanel;
 import Map.GameMap;
 
@@ -21,7 +19,6 @@ import java.awt.event.KeyEvent;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.Map;
 
 public class GameWindow {
     private JFrame frame;
@@ -33,8 +30,8 @@ public class GameWindow {
     private KeyHandler keyHandler;
     private static Inventory inv;
     
-    private static final int widthScreen = 1920 ;
-    private static final int heightScreen = 830 ;
+    private static final int widthScreen = 1520 ;
+    private static final int heightScreen = 787 ;
     
     private boolean running = true; // Contrôle pour arrêter la boucle de jeu
     private static final int TARGET_FPS = 60; // Fréquence cible (60 images/s)

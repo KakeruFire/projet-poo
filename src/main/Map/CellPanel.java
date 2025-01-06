@@ -15,8 +15,6 @@ public class CellPanel {
     private int y;
     private Resource resource; // La ressource associée à cette cellule
     private Collector collector; // La machine associée à cette cellule
-    private Factory factory; // La machine associée à cette cellule
-    private Machine machine ;
     private boolean walkable;
     private boolean isMarket = false;
 
@@ -54,13 +52,14 @@ public class CellPanel {
     }
 
     public void setMarket(boolean isMarket) {
-        this.walkable = false ;
         this.isMarket = isMarket;
+        this.walkable = false ;
     }
 
      // Associer une ressource à la cellule
     public void setResource(Resource resource) {
         this.resource = resource;
+        this.walkable = false ;
     }
 
     // Vérifier si la cellule contient une ressource
@@ -72,20 +71,6 @@ public class CellPanel {
     public Resource getResource() {
         return resource;
     }
-
-    // Associer une machine à la cellule
-    public void setMachine(Machine machine) {
-        this.machine = machine; // Stocker une référence générique à la machine
-
-        if (machine instanceof Collector) {
-            this.collector = (Collector) machine;
-        } else if (machine instanceof Factory) {
-            this.factory = (Factory) machine;
-        }
-        
-        this.walkable = false; // Rendre la cellule non accessible
-    }
-
 
     // Vérifier si une machine est installée
     public boolean hasMachine() {
