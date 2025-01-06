@@ -1,7 +1,7 @@
 package Sprite.ResourceType;
 
 public class Eggs extends Animal {
-    private static String imagePath = "Resources/Eggs.jpg" ;
+    private static String imagePath = "Resources/Eggs.png" ;
     public Eggs() {
         super("Eggs", 1, 2000, "Œuf", 5000,15, 0,0, imagePath);
     }

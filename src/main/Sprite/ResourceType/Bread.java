@@ -1,7 +1,7 @@
 package Sprite.ResourceType ;
 
 public class Bread extends Terre {
-    private static String imagePath = "Resources/Bread.jpg" ;
+    private static String imagePath = "Resources/Bread.png" ;
     public Bread() {
         super("Bread", 6000,2,"",0, 0, imagePath, 10);
     }

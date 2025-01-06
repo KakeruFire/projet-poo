@@ -1,7 +1,7 @@
 package Sprite.ResourceType;
 
 public class Milk extends Animal {
-    private static String imagePath = "Resources/Milk.jpg";
+    private static String imagePath = "Resources/Milk.png";
     public Milk() {
         super("Milk", 2, 5000, "Lait", 10000, 25, 0, 0, imagePath);
     }

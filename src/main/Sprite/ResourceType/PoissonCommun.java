@@ -1,7 +1,7 @@
 package Sprite.ResourceType;
 
 public class PoissonCommun extends Ruisseau {
-    private static String imagePath = "Resources/fish3.jpg" ;
+    private static String imagePath = "Resources/fish3.png" ;
     public PoissonCommun() {
         super("Poisson Commun", 2000, 1, 0, 0, imagePath,15);
     }
